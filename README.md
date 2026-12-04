@@ -1,4 +1,4 @@
-# SOC Recall // Security Knowledge Matrix
+# SOC Recall
 
 A lightweight, static cybersecurity knowledge base designed for learning, reviewing and tracking security concepts.
 
