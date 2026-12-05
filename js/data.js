@@ -1299,4 +1299,70 @@ export const SECURITY_DATA = [
       },
     ],
   },
+
+  {
+    category: "18. Hardware & Computer Architecture",
+    items: [
+      {
+        name: "ECC Memory (Error-Correcting Code)",
+        desc: "Pamięć z korekcją błędów – wykorzystuje dodatkowe bity kontrolne do wykrywania i korygowania błędów transmisji lub przechowywania danych. Typowa implementacja SECDED koryguje pojedynczy bit i wykrywa podwójny błąd bitowy.",
+        example:
+          "Serwery z pamięcią ECC automatycznie korygują pojedyncze błędy bitowe, ograniczając ryzyko uszkodzenia danych w RAM.",
+      },
+      {
+        name: "Memory Scrubbing",
+        desc: "Mechanizm okresowego odczytywania pamięci RAM w celu wykrywania i korygowania błędów ECC, zanim staną się przyczyną poważniejszej awarii.",
+        example:
+          "Kontroler pamięci serwera cyklicznie sprawdza komórki RAM i koryguje wykryte błędy.",
+      },
+      {
+        name: "Chipkill",
+        desc: "Technologia zaawansowanej ochrony pamięci serwerowej pozwalająca przetrwać awarię całego układu DRAM lub odpowiednio dużej grupy bitów, zależnie od implementacji.",
+        example:
+          "Serwer może nadal pracować mimo uszkodzenia jednego układu pamięci DRAM na module DIMM.",
+      },
+      {
+        name: "NUMA (Non-Uniform Memory Access)",
+        desc: "Architektura wieloprocesorowa, w której czas dostępu do pamięci zależy od jej fizycznego powiązania z danym procesorem lub węzłem NUMA.",
+        example:
+          "Proces uruchomiony na CPU 0 korzysta z lokalnej pamięci szybciej niż z pamięci przypisanej do CPU 1.",
+      },
+      {
+        name: "Cache Coherence",
+        desc: "Mechanizmy zapewniające spójność kopii danych przechowywanych w pamięciach podręcznych wielu rdzeni procesora.",
+        example:
+          "Protokół MESI pilnuje, aby rdzenie CPU nie korzystały z nieaktualnych kopii tej samej linii cache.",
+      },
+      {
+        name: "IOMMU (Input-Output Memory Management Unit)",
+        desc: "Sprzętowy mechanizm kontrolujący dostęp urządzeń DMA do pamięci RAM poprzez translację adresów i izolację zakresów pamięci.",
+        example:
+          "IOMMU ogranicza kartę PCIe do dostępu wyłącznie do przydzielonych jej obszarów pamięci, zamiast pozwalać na dowolny dostęp DMA.",
+      },
+      {
+        name: "Rowhammer",
+        desc: "Sprzętowa podatność pamięci DRAM polegająca na zakłócaniu sąsiednich wierszy pamięci poprzez intensywne aktywowanie określonych wierszy, co może powodować niezamierzone zmiany bitów.",
+        example:
+          "Wielokrotne odczytywanie określonych obszarów DRAM może doprowadzić do zmiany bitów w sąsiednich komórkach pamięci.",
+      },
+      {
+        name: "Cache Side-Channel Attacks",
+        desc: "Ataki wykorzystujące różnice w czasie dostępu do pamięci podręcznej procesora do wyciągania informacji o operacjach wykonywanych przez inne procesy.",
+        example:
+          "Ataki typu Prime+Probe lub Flush+Reload pozwalają analizować aktywność cache i w określonych warunkach wyciągać informacje o danych przetwarzanych przez ofiarę.",
+      },
+      {
+        name: "TPM (Trusted Platform Module)",
+        desc: "Dedykowany układ bezpieczeństwa przechowujący klucze kryptograficzne i rejestrujący pomiary integralności komponentów uruchamianego systemu.",
+        example:
+          "TPM 2.0 współpracuje z Secure Boot i BitLocker, umożliwiając weryfikację stanu platformy oraz ochronę kluczy szyfrujących.",
+      },
+      {
+        name: "Secure Boot",
+        desc: "Mechanizm weryfikacji podpisów cyfrowych komponentów procesu uruchamiania systemu, ograniczający możliwość załadowania nieautoryzowanego bootloadera lub sterownika EFI.",
+        example:
+          "UEFI sprawdza podpis bootloadera przed przekazaniem mu kontroli nad uruchamianiem systemu operacyjnego.",
+      },
+    ],
+  },
 ];
