@@ -427,7 +427,10 @@ function createItem(domain, item) {
       li.classList.remove("done");
     }
     saveProgress();
-    updateStats();
+    const domain = getSelectedDomain();
+    if (domain) {
+      elements.progress.textContent = `${getDoneItems(domain)} / ${getTotalItems(domain)}`;
+    }
   });
 
   li.addEventListener("mouseenter", (event) => showTooltip(item, li, event));
@@ -498,7 +501,6 @@ function renderDomain(filter = "") {
   });
 
   if (resultCount === 0) elements.app.appendChild(createEmptyState(filter.trim()));
-  updateStats();
 }
 
 function renderGlobalSearch(queryText) {
@@ -506,7 +508,7 @@ function renderGlobalSearch(queryText) {
   const query = queryText.trim().toLowerCase();
   elements.app.replaceChildren();
   if (!query) {
-    renderDomain();
+    selectDomain(selectedDomainId);
     return;
   }
 
@@ -533,18 +535,9 @@ function renderGlobalSearch(queryText) {
     button.type = "button";
     button.className = "result-open";
     button.textContent = "Pokaż pojęcie";
-    button.addEventListener("mouseenter", (event) => showTooltip(item, card, event));
-    button.addEventListener("mousemove", (event) => {
-      if (elements.tooltip?.classList.contains("visible")) {
-        moveTooltip(event.clientX, event.clientY);
-      }
-    });
-    button.addEventListener("focus", () => showTooltip(item, card));
-    button.addEventListener("blur", hideTooltip);
     button.addEventListener("click", () => {
       selectDomain(domain.id);
       elements.search.value = "";
-      renderDomain();
     });
 
     card.addEventListener("mouseenter", (event) => showTooltip(item, card, event));
@@ -579,7 +572,6 @@ function renderDomainNavigation() {
 
     button.addEventListener("click", () => {
       selectDomain(domain.id);
-      renderDomain();
     });
 
     elements.domainNav.appendChild(button);
@@ -587,9 +579,13 @@ function renderDomainNavigation() {
 }
 
 function selectDomain(domainId) {
-  if (selectedDomainId === domainId) return;
-  selectedDomainId = domainId;
-  writeStorage(DOMAIN_STORAGE_KEY, domainId);
+  if (!domains.some((domain) => domain.id === domainId)) return;
+
+  if (selectedDomainId !== domainId) {
+    selectedDomainId = domainId;
+    writeStorage(DOMAIN_STORAGE_KEY, domainId);
+  }
+
   renderDomain();
   updateStats();
   renderDomainNavigation();
@@ -598,11 +594,10 @@ function selectDomain(domainId) {
 elements.search.addEventListener("input", (event) => {
   const query = event.target.value.trim().toLowerCase();
   if (query === "") {
-    renderDomain();
+    selectDomain(selectedDomainId);
   } else {
     renderGlobalSearch(query);
   }
 });
 
-renderDomainNavigation();
-renderDomain();
+selectDomain(selectedDomainId);
