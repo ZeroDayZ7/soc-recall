@@ -4,6 +4,9 @@ const LEGACY_STORAGE_KEY = "sec_matrix_done_v1";
 const STORAGE_KEY = "soc_recall_progress_v2";
 const MIGRATION_KEY = "soc_recall_progress_migrated_v2";
 const DOMAIN_STORAGE_KEY = "soc_recall_selected_domain_v1";
+const MIGRATION_COMPLETED = "completed";
+const MIGRATION_SKIPPED = "skipped";
+const MIGRATION_FAILED = "failed";
 
 const elements = {
   app: document.querySelector("#app"),
@@ -19,115 +22,270 @@ const elements = {
   modalDomain: document.querySelector("#modalDomain"),
   modalDesc: document.querySelector("#modalDesc"),
   modalExample: document.querySelector("#modalExample"),
+  modalClose: document.querySelector("#detailModal .modal-close"),
 };
 
-const domains = KNOWLEDGE_DOMAINS.filter(
-  (domain) => domain && typeof domain.id === "string" && Array.isArray(domain.data),
-).map((domain) => ({
+function validateRequiredDom() {
+  const required = [
+    ["app", "#app"],
+    ["search", "#searchInput"],
+    ["progress", "#progressText"],
+    ["domainNav", "#domainNav"],
+    ["modal", "#detailModal"],
+    ["modalTitle", "#modalTitle"],
+    ["modalDomain", "#modalDomain"],
+    ["modalDesc", "#modalDesc"],
+    ["modalExample", "#modalExample"],
+    ["modalClose", "#detailModal .modal-close"],
+    ["tooltip", "#tooltip"],
+    ["tooltipTitle", "#ttTitle"],
+    ["tooltipDesc", "#ttDesc"],
+    ["tooltipExample", "#ttExample"],
+  ];
+  const missing = required.filter(([name]) => !elements[name]).map(([, selector]) => selector);
+  if (missing.length > 0) {
+    throw new Error(`SOC Recall: missing required DOM element(s): ${missing.join(", ")}`);
+  }
+}
+
+function validateRegistry(registry) {
+  const errors = [];
+  const domainIds = new Set();
+  const qualifiedIds = new Map();
+
+  if (!Array.isArray(registry)) {
+    return { valid: false, errors: ["KNOWLEDGE_DOMAINS must be an array."] };
+  }
+  if (registry.length === 0) {
+    errors.push("KNOWLEDGE_DOMAINS must contain at least one domain.");
+  }
+
+  registry.forEach((domain, domainIndex) => {
+    if (!domain || typeof domain !== "object") {
+      errors.push(`Domain at index ${domainIndex}: domain is not an object.`);
+      return;
+    }
+
+    const domainId = typeof domain.id === "string" ? domain.id.trim() : "";
+    const domainLabel = typeof domain.label === "string" ? domain.label.trim() : "";
+
+    if (!domainId) {
+      errors.push(`Domain at index ${domainIndex}: explicit, non-empty id is required.`);
+    } else if (!/^[a-z0-9][a-z0-9_-]*$/i.test(domainId)) {
+      errors.push(`Domain "${domainId}" at index ${domainIndex}: invalid domain id; use letters, digits, hyphens or underscores.`);
+    } else if (domainIds.has(domainId)) {
+      errors.push(`Domain id "${domainId}" is duplicated.`);
+    } else {
+      domainIds.add(domainId);
+    }
+
+    if (!domainLabel) {
+      errors.push(`Domain "${domainId || `[index ${domainIndex}]`}": label must be a non-empty string.`);
+    }
+    if (!Array.isArray(domain.data)) {
+      errors.push(`Domain "${domainId || `[index ${domainIndex}]`}": data must be an array.`);
+      return;
+    }
+
+    const domainEntryIds = new Set();
+    domain.data.forEach((section, sectionIndex) => {
+      const sectionName = section && typeof section.category === "string" && section.category.trim()
+        ? section.category.trim()
+        : `[section index ${sectionIndex}]`;
+
+      if (!section || typeof section !== "object") {
+        errors.push(`Domain "${domainId}" section ${sectionIndex}: section is not an object.`);
+        return;
+      }
+      if (typeof section.category !== "string" || !section.category.trim()) {
+        errors.push(`Domain "${domainId}" section ${sectionIndex}: category must be a non-empty string.`);
+      }
+      if (!Array.isArray(section.items)) {
+        errors.push(`Domain "${domainId}", section "${sectionName}": items must be an array.`);
+        return;
+      }
+
+      section.items.forEach((item, itemIndex) => {
+        const entryName = item && typeof item.name === "string" && item.name.trim()
+          ? item.name.trim()
+          : `[item index ${itemIndex}]`;
+        const location = `Domain "${domainId}", section "${sectionName}", entry "${entryName}"`;
+
+        if (!item || typeof item !== "object") {
+          errors.push(`${location}: entry is not an object.`);
+          return;
+        }
+        if (typeof item.name !== "string" || !item.name.trim()) {
+          errors.push(`${location}: name must be a non-empty string.`);
+        }
+
+        const id = typeof item.id === "string" ? item.id.trim() : "";
+        if (!id) {
+          errors.push(`${location}: explicit, non-empty id is required.`);
+        } else if (typeof item.id !== "string" || item.id !== id) {
+          errors.push(`${location}: id must be a non-empty string without surrounding whitespace.`);
+        } else if (!/^[a-z0-9][a-z0-9._:-]*$/i.test(id)) {
+          errors.push(`${location}: id "${id}" contains unsupported characters; use letters, digits, dots, colons, underscores or hyphens.`);
+        } else {
+          if (domainEntryIds.has(id)) {
+            errors.push(`${location}: duplicate id "${id}" within domain "${domainId}".`);
+          }
+          domainEntryIds.add(id);
+
+          const qualifiedId = `${domainId}:${id}`;
+          if (qualifiedIds.has(qualifiedId)) {
+            errors.push(`${location}: duplicate fully qualified id "${qualifiedId}" (already used by "${qualifiedIds.get(qualifiedId)}").`);
+          } else {
+            qualifiedIds.set(qualifiedId, location);
+          }
+        }
+
+        if (item.desc !== undefined && typeof item.desc !== "string") {
+          errors.push(`${location}: optional desc must be a string.`);
+        }
+        if (item.example !== undefined && typeof item.example !== "string") {
+          errors.push(`${location}: optional example must be a string.`);
+        }
+      });
+    });
+  });
+
+  return { valid: errors.length === 0, errors };
+}
+
+const registryValidation = validateRegistry(KNOWLEDGE_DOMAINS);
+if (!registryValidation.valid) {
+  throw new Error(`SOC Recall registry validation failed:\n- ${registryValidation.errors.join("\n- ")}`);
+}
+
+try {
+  validateRequiredDom();
+} catch (error) {
+  console.error(error);
+  const app = document.querySelector("#app");
+  if (app) {
+    app.textContent = "Błąd inicjalizacji aplikacji. Sprawdź konsolę przeglądarki.";
+  }
+  throw error;
+}
+
+const domains = KNOWLEDGE_DOMAINS.map((domain) => ({
   ...domain,
-  sections: getValidSections(domain.id, domain.data),
+  id: domain.id.trim(),
+  label: domain.label.trim(),
+  sections: domain.data.map((section) => ({
+    category: section.category.trim(),
+    items: section.items.map((item) => ({
+      ...item,
+      id: item.id.trim(),
+      name: item.name.trim(),
+      desc: typeof item.desc === "string" ? item.desc.trim() : "",
+      example: typeof item.example === "string" ? item.example.trim() : "",
+    })),
+  })),
 }));
 
-validateEntryIds(domains);
+const allItems = domains.flatMap((domain) =>
+  domain.sections.flatMap((section) =>
+    section.items.map((item) => ({ domain, section, item })),
+  ),
+);
 
 let selectedDomainId = getStoredDomain();
 let doneSet = loadProgress();
 let modalTrigger = null;
-
-function getValidSections(domainId, data) {
-  return data
-    .filter((section) => section && typeof section.category === "string")
-    .map((section) => ({
-      category: section.category,
-      items: Array.isArray(section.items)
-        ? section.items
-            .filter((item) => item && typeof item.name === "string" && item.name.trim())
-            .map((item) => ({ ...item }))
-        : [],
-    }));
-}
-
-function slugify(value) {
-  return value
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "") || "entry";
-}
+let tooltipRect = null;
+let lastProgressSerialized = JSON.stringify([...doneSet]);
 
 function getEntryKey(domainId, item) {
   return `${domainId}:${item.id}`;
 }
 
-function getAllItems() {
-  return domains.flatMap((domain) =>
-    domain.sections.flatMap((section) =>
-      section.items.map((item) => ({ domain, section, item })),
-    ),
-  );
+function getValidEntryKeys() {
+  return new Set(allItems.map(({ domain, item }) => getEntryKey(domain.id, item)));
+}
+
+function readStorage(key) {
+  try {
+    return { ok: true, value: window.localStorage.getItem(key) };
+  } catch (error) {
+    console.warn(`Nie można odczytać klucza localStorage „${key}”.`, error);
+    return { ok: false, value: null };
+  }
+}
+
+function writeStorage(key, value) {
+  try {
+    window.localStorage.setItem(key, value);
+    return true;
+  } catch (error) {
+    console.warn(`Nie można zapisać klucza localStorage „${key}”.`, error);
+    return false;
+  }
+}
+
+function markMigrationStatus(status) {
+  if (!writeStorage(MIGRATION_KEY, status)) {
+    console.warn("Nie udało się zapisać statusu migracji postępów.");
+  }
 }
 
 function getStoredDomain() {
-  try {
-    const storedId = localStorage.getItem(DOMAIN_STORAGE_KEY);
-    if (domains.some((domain) => domain.id === storedId)) return storedId;
-  } catch (error) {
-    console.warn("Nie można odczytać wybranej domeny.", error);
-  }
+  const result = readStorage(DOMAIN_STORAGE_KEY);
+  if (result.ok && domains.some((domain) => domain.id === result.value)) return result.value;
   return domains[0]?.id || "";
 }
 
 function loadProgress() {
-  let newRaw;
-  try {
-    newRaw = localStorage.getItem(STORAGE_KEY);
-  } catch (error) {
-    console.warn("Nie można odczytać postępów z localStorage. Aplikacja działa bez zapisania stanu.", error);
-    return new Set();
-  }
+  const newProgress = readStorage(STORAGE_KEY);
+  if (!newProgress.ok) return new Set();
 
-  if (newRaw !== null) {
+  if (newProgress.value !== null) {
     try {
-      const stored = JSON.parse(newRaw);
+      const stored = JSON.parse(newProgress.value);
       if (!Array.isArray(stored)) {
         console.warn("Nowy format postępów ma nieobsługiwany typ danych. Użyto pustego stanu.");
         return new Set();
       }
 
-      const validKeys = new Set(getAllItems().map(({ domain, item }) => getEntryKey(domain.id, item)));
+      const validKeys = getValidEntryKeys();
       return new Set(stored.filter((key) => typeof key === "string" && validKeys.has(key)));
     } catch (error) {
-      console.warn("Nie można odczytać nowego formatu postępów. Dane mają niepoprawny JSON.", error);
+      console.warn("Nowy format postępów ma niepoprawny JSON. Użyto pustego stanu.", error);
       return new Set();
     }
   }
 
-  try {
-    if (localStorage.getItem(MIGRATION_KEY) === "completed") {
-      return new Set();
-    }
-  } catch (error) {
-    console.warn("Nie można odczytać markera migracji postępów.", error);
+  const migrationMarker = readStorage(MIGRATION_KEY);
+  if (migrationMarker.ok &&
+      [MIGRATION_COMPLETED, MIGRATION_SKIPPED, MIGRATION_FAILED].includes(migrationMarker.value)) {
+    return new Set();
   }
 
   return migrateLegacyProgress();
 }
 
 function migrateLegacyProgress() {
+  const legacyResult = readStorage(LEGACY_STORAGE_KEY);
+  if (!legacyResult.ok) return new Set();
+  if (legacyResult.value === null) {
+    markMigrationStatus(MIGRATION_SKIPPED);
+    return new Set();
+  }
+
   let legacy;
   try {
-    const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
-    if (legacyRaw === null) legacy = [];
-    else legacy = JSON.parse(legacyRaw);
+    legacy = JSON.parse(legacyResult.value);
   } catch (error) {
-    console.warn("Nie można odczytać starego stanu postępów. Migracja zostanie pominięta.", error);
+    console.warn("Stare dane postępów mają niepoprawny JSON. Migracja zostanie pominięta.", error);
+    markMigrationStatus(MIGRATION_SKIPPED);
     return new Set();
   }
 
   if (!Array.isArray(legacy)) {
     console.warn("Stary format postępów jest niepoprawny. Migracja zostanie pominięta.");
-    legacy = [];
+    markMigrationStatus(MIGRATION_SKIPPED);
+    return new Set();
   }
 
   const security = domains.find((domain) => domain.id === "security");
@@ -151,21 +309,22 @@ function migrateLegacyProgress() {
     });
   }
 
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([...migrated]));
-    localStorage.setItem(MIGRATION_KEY, "completed");
-  } catch (error) {
-    console.warn("Nie udało się zapisać zmigrowanego postępu. Stary zapis nie został usunięty.", error);
+  if (!writeStorage(STORAGE_KEY, JSON.stringify([...migrated]))) {
+    markMigrationStatus(MIGRATION_FAILED);
+    console.warn("Migracja została zatrzymana, ponieważ nie udało się zapisać nowego stanu postępów.");
+    return new Set();
   }
 
+  markMigrationStatus(MIGRATION_COMPLETED);
   return migrated;
 }
 
 function saveProgress() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([...doneSet]));
-  } catch (error) {
-    console.warn("Nie można zapisać postępów.", error);
+  const serialized = JSON.stringify([...doneSet]);
+  if (serialized === lastProgressSerialized) return;
+
+  if (writeStorage(STORAGE_KEY, serialized)) {
+    lastProgressSerialized = serialized;
   }
 }
 
@@ -178,34 +337,40 @@ function getTotalItems(domain) {
 }
 
 function getDoneItems(domain) {
-  return domain.sections.reduce((total, section) => total + section.items.filter(
-    (item) => doneSet.has(getEntryKey(domain.id, item)),
-  ).length, 0);
+  return domain.sections.reduce((total, section) =>
+    total + section.items.filter((item) =>
+      doneSet.has(getEntryKey(domain.id, item)),
+    ).length, 0);
 }
 
 function updateStats() {
   const domain = getSelectedDomain();
-  if (!domain) {
-    elements.progress.textContent = "0 / 0";
-    return;
-  }
-  elements.progress.textContent = `${getDoneItems(domain)} / ${getTotalItems(domain)}`;
+  elements.progress.textContent = domain
+    ? `${getDoneItems(domain)} / ${getTotalItems(domain)}`
+    : "0 / 0";
 }
 
 function showTooltip(item, anchor, event) {
-  elements.tooltipTitle.textContent = item.name;
-  elements.tooltipDesc.textContent = item.desc?.trim() || "Brak opisu — uzupełnij dane zagadnienia.";
+  if (!elements.tooltip) return;
 
-  if (typeof item.example === "string" && item.example.trim()) {
-    elements.tooltipExample.hidden = false;
-    elements.tooltipExample.textContent = `Przykład: ${item.example}`;
-  } else {
-    elements.tooltipExample.hidden = true;
-    elements.tooltipExample.textContent = "";
+  if (elements.tooltipTitle) elements.tooltipTitle.textContent = item.name;
+  if (elements.tooltipDesc) {
+    elements.tooltipDesc.textContent = item.desc || "Brak opisu — uzupełnij dane zagadnienia.";
+  }
+
+  if (elements.tooltipExample) {
+    if (item.example) {
+      elements.tooltipExample.hidden = false;
+      elements.tooltipExample.textContent = `Przykład: ${item.example}`;
+    } else {
+      elements.tooltipExample.hidden = true;
+      elements.tooltipExample.textContent = "";
+    }
   }
 
   elements.tooltip.classList.add("visible");
   elements.tooltip.setAttribute("aria-hidden", "false");
+  tooltipRect = elements.tooltip.getBoundingClientRect();
 
   if (event?.clientX >= 0 && event?.clientY >= 0) {
     moveTooltip(event.clientX, event.clientY);
@@ -216,27 +381,29 @@ function showTooltip(item, anchor, event) {
 }
 
 function moveTooltip(clientX, clientY) {
+  if (!elements.tooltip || !elements.tooltip.classList.contains("visible") || !tooltipRect) return;
+
   const viewportPadding = 8;
   const pointerOffset = 14;
-  const rect = elements.tooltip.getBoundingClientRect();
-
   let x = clientX + pointerOffset;
   let y = clientY + pointerOffset;
 
-  if (x + rect.width > window.innerWidth - viewportPadding) {
-    x = clientX - rect.width - pointerOffset;
+  if (x + tooltipRect.width > window.innerWidth - viewportPadding) {
+    x = clientX - tooltipRect.width - pointerOffset;
   }
-  if (y + rect.height > window.innerHeight - viewportPadding) {
-    y = clientY - rect.height - pointerOffset;
+  if (y + tooltipRect.height > window.innerHeight - viewportPadding) {
+    y = clientY - tooltipRect.height - pointerOffset;
   }
 
-  elements.tooltip.style.left = `${Math.max(viewportPadding, Math.min(x, window.innerWidth - rect.width - viewportPadding))}px`;
-  elements.tooltip.style.top = `${Math.max(viewportPadding, Math.min(y, window.innerHeight - rect.height - viewportPadding))}px`;
+  elements.tooltip.style.left = `${Math.max(viewportPadding, Math.min(x, window.innerWidth - tooltipRect.width - viewportPadding))}px`;
+  elements.tooltip.style.top = `${Math.max(viewportPadding, Math.min(y, window.innerHeight - tooltipRect.height - viewportPadding))}px`;
 }
 
 function hideTooltip() {
+  if (!elements.tooltip) return;
   elements.tooltip.classList.remove("visible");
   elements.tooltip.setAttribute("aria-hidden", "true");
+  tooltipRect = null;
 }
 
 function matchesSearch(item, query) {
@@ -245,36 +412,28 @@ function matchesSearch(item, query) {
     .some((value) => typeof value === "string" && value.toLowerCase().includes(query));
 }
 
-function openModal(domain, item, trigger = document.activeElement) {
-  hideTooltip();
-  modalTrigger = trigger instanceof HTMLElement ? trigger : null;
-  elements.modalTitle.textContent = item.name;
-  elements.modalDomain.textContent = domain.label;
-  elements.modalDesc.textContent = item.desc?.trim() || "Brak opisu — uzupełnij dane zagadnienia.";
+function getFallbackFocusTarget() {
+  if (elements.search?.isConnected) return elements.search;
+  const activeDomainButton = elements.domainNav?.querySelector(".domain-button.active");
+  if (activeDomainButton?.isConnected) return activeDomainButton;
+  return elements.modalClose?.isConnected ? elements.modalClose : null;
+}
 
-  if (typeof item.example === "string" && item.example.trim()) {
-    elements.modalExample.hidden = false;
-    elements.modalExample.textContent = item.example;
-  } else {
-    elements.modalExample.hidden = true;
-    elements.modalExample.textContent = "";
-  }
-
-  if (typeof elements.modal.showModal === "function") {
-    if (!elements.modal.open) elements.modal.showModal();
-  } else {
-    elements.modal.setAttribute("open", "");
-  }
-  elements.modal.querySelector(".modal-close")?.focus();
+function findEntryElement(domain, item) {
+  const key = getEntryKey(domain.id, item);
+  return [...elements.app.querySelectorAll("li[data-entry-id]")]
+    .find((element) => element.dataset.entryId === key) || null;
 }
 
 function closeModal() {
   if (typeof elements.modal.close === "function") {
-    elements.modal.close();
+    if (elements.modal.open) elements.modal.close();
   } else {
     elements.modal.removeAttribute("open");
   }
-  modalTrigger?.focus();
+
+  const target = modalTrigger?.isConnected ? modalTrigger : getFallbackFocusTarget();
+  target?.focus();
   modalTrigger = null;
 }
 
@@ -310,18 +469,24 @@ function createItem(domain, item) {
   });
 
   li.addEventListener("mouseenter", (event) => showTooltip(item, li, event));
-  li.addEventListener("mousemove", (event) => moveTooltip(event.clientX, event.clientY));
+  li.addEventListener("mousemove", (event) => {
+    if (elements.tooltip?.classList.contains("visible")) {
+      moveTooltip(event.clientX, event.clientY);
+    }
+  });
   li.addEventListener("mouseleave", hideTooltip);
   li.addEventListener("focusin", () => showTooltip(item, li));
   li.addEventListener("focusout", hideTooltip);
   li.addEventListener("click", (event) => {
-    if (event.target !== checkbox) openModal(domain, item, li);
+    if (event.target !== checkbox && !label.contains(event.target)) {
+      showTooltip(item, li, event);
+    }
   });
   li.addEventListener("keydown", (event) => {
     if (event.target === checkbox) return;
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      openModal(domain, item, li);
+      showTooltip(item, li);
     }
   });
 
@@ -344,6 +509,7 @@ function createEmptyState(query) {
 }
 
 function renderDomain(filter = "") {
+  hideTooltip();
   const domain = getSelectedDomain();
   if (!domain) return;
 
@@ -374,6 +540,7 @@ function renderDomain(filter = "") {
 }
 
 function renderGlobalSearch(queryText) {
+  hideTooltip();
   const query = queryText.trim().toLowerCase();
   elements.app.replaceChildren();
   if (!query) {
@@ -382,7 +549,7 @@ function renderGlobalSearch(queryText) {
   }
 
   let resultCount = 0;
-  getAllItems().forEach(({ domain, section, item }) => {
+  allItems.forEach(({ domain, section, item }) => {
     if (!matchesSearch(item, query)) return;
     resultCount += 1;
 
@@ -403,16 +570,31 @@ function renderGlobalSearch(queryText) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "result-open";
-    button.textContent = "Otwórz pojęcie";
+    button.textContent = "Pokaż pojęcie";
+    button.addEventListener("mouseenter", (event) => showTooltip(item, card, event));
+    button.addEventListener("mousemove", (event) => {
+      if (elements.tooltip?.classList.contains("visible")) {
+        moveTooltip(event.clientX, event.clientY);
+      }
+    });
+    button.addEventListener("focus", () => showTooltip(item, card));
+    button.addEventListener("blur", hideTooltip);
     button.addEventListener("click", () => {
       selectDomain(domain.id);
       elements.search.value = "";
       renderDomain();
-      openModal(domain, item);
-      requestAnimationFrame(() => {
-        document.querySelector(`[data-entry-id="${CSS.escape(getEntryKey(domain.id, item))}"]`)?.scrollIntoView({ block: "center" });
-      });
+      findEntryElement(domain, item)?.scrollIntoView({ block: "center" });
     });
+
+    card.addEventListener("mouseenter", (event) => showTooltip(item, card, event));
+    card.addEventListener("mousemove", (event) => {
+      if (elements.tooltip?.classList.contains("visible")) {
+        moveTooltip(event.clientX, event.clientY);
+      }
+    });
+    card.addEventListener("mouseleave", hideTooltip);
+    card.addEventListener("focusin", () => showTooltip(item, card));
+    card.addEventListener("focusout", hideTooltip);
 
     card.append(domainLabel, heading, category, button);
     elements.app.appendChild(card);
@@ -430,67 +612,36 @@ function renderDomainNavigation() {
     button.textContent = domain.label;
     button.dataset.domainId = domain.id;
     button.setAttribute("aria-pressed", String(domain.id === selectedDomainId));
-    if (domain.id === selectedDomainId) button.classList.add("active");
+    if (domain.id === selectedDomainId) {
+      button.classList.add("active");
+    }
+
     button.addEventListener("click", () => {
       selectDomain(domain.id);
-      elements.search.value = "";
       renderDomain();
     });
+
     elements.domainNav.appendChild(button);
   });
 }
 
 function selectDomain(domainId) {
-  if (!domains.some((domain) => domain.id === domainId)) return;
+  if (selectedDomainId === domainId) return;
   selectedDomainId = domainId;
-  try {
-    localStorage.setItem(DOMAIN_STORAGE_KEY, domainId);
-  } catch (error) {
-    console.warn("Nie można zapisać wybranej domeny.", error);
-  }
-  renderDomainNavigation();
+  writeStorage(DOMAIN_STORAGE_KEY, domainId);
+  renderDomain();
   updateStats();
+  renderDomainNavigation();
 }
 
-elements.search.addEventListener("input", (event) => renderGlobalSearch(event.target.value));
-elements.modal.querySelector(".modal-close").addEventListener("click", closeModal);
-elements.modal.addEventListener("click", (event) => {
-  if (event.target === elements.modal) closeModal();
+elements.search.addEventListener("input", (event) => {
+  const query = event.target.value.trim().toLowerCase();
+  if (query === "") {
+    renderDomain();
+  } else {
+    renderGlobalSearch(query);
+  }
 });
-elements.modal.addEventListener("cancel", (event) => {
-  event.preventDefault();
-  closeModal();
-});
-window.addEventListener("scroll", hideTooltip, { passive: true });
-window.addEventListener("resize", hideTooltip);
 
 renderDomainNavigation();
 renderDomain();
-
-function validateEntryIds(domainList) {
-  const qualifiedIds = new Map();
-
-  domainList.forEach((domain) => {
-    const domainIds = new Set();
-    domain.sections.forEach((section) => {
-      section.items.forEach((item) => {
-        if (typeof item.id !== "string" || item.id.trim() === "") {
-          console.error(`Niepoprawny identyfikator wpisu: domena "${domain.id}", pojęcie "${item.name}" — brak jawnego ID.`);
-          return;
-        }
-
-        const id = item.id.trim();
-        if (domainIds.has(id)) {
-          console.error(`Zduplikowany ID „${id}” w domenie „${domain.id}” — pojęcie „${item.name}”.`);
-        }
-        domainIds.add(id);
-
-        const qualifiedId = `${domain.id}:${id}`;
-        if (qualifiedIds.has(qualifiedId)) {
-          console.error(`Zduplikowany pełny ID „${qualifiedId}” — pojęcie „${item.name}”.`);
-        }
-        qualifiedIds.set(qualifiedId, item.name);
-      });
-    });
-  });
-}
