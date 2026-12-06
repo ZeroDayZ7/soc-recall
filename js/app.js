@@ -17,12 +17,6 @@ const elements = {
   tooltipTitle: document.querySelector("#ttTitle"),
   tooltipDesc: document.querySelector("#ttDesc"),
   tooltipExample: document.querySelector("#ttExample"),
-  modal: document.querySelector("#detailModal"),
-  modalTitle: document.querySelector("#modalTitle"),
-  modalDomain: document.querySelector("#modalDomain"),
-  modalDesc: document.querySelector("#modalDesc"),
-  modalExample: document.querySelector("#modalExample"),
-  modalClose: document.querySelector("#detailModal .modal-close"),
 };
 
 function validateRequiredDom() {
@@ -31,12 +25,6 @@ function validateRequiredDom() {
     ["search", "#searchInput"],
     ["progress", "#progressText"],
     ["domainNav", "#domainNav"],
-    ["modal", "#detailModal"],
-    ["modalTitle", "#modalTitle"],
-    ["modalDomain", "#modalDomain"],
-    ["modalDesc", "#modalDesc"],
-    ["modalExample", "#modalExample"],
-    ["modalClose", "#detailModal .modal-close"],
     ["tooltip", "#tooltip"],
     ["tooltipTitle", "#ttTitle"],
     ["tooltipDesc", "#ttDesc"],
@@ -193,7 +181,6 @@ const allItems = domains.flatMap((domain) =>
 
 let selectedDomainId = getStoredDomain();
 let doneSet = loadProgress();
-let modalTrigger = null;
 let tooltipRect = null;
 let lastProgressSerialized = JSON.stringify([...doneSet]);
 
@@ -412,31 +399,6 @@ function matchesSearch(item, query) {
     .some((value) => typeof value === "string" && value.toLowerCase().includes(query));
 }
 
-function getFallbackFocusTarget() {
-  if (elements.search?.isConnected) return elements.search;
-  const activeDomainButton = elements.domainNav?.querySelector(".domain-button.active");
-  if (activeDomainButton?.isConnected) return activeDomainButton;
-  return elements.modalClose?.isConnected ? elements.modalClose : null;
-}
-
-function findEntryElement(domain, item) {
-  const key = getEntryKey(domain.id, item);
-  return [...elements.app.querySelectorAll("li[data-entry-id]")]
-    .find((element) => element.dataset.entryId === key) || null;
-}
-
-function closeModal() {
-  if (typeof elements.modal.close === "function") {
-    if (elements.modal.open) elements.modal.close();
-  } else {
-    elements.modal.removeAttribute("open");
-  }
-
-  const target = modalTrigger?.isConnected ? modalTrigger : getFallbackFocusTarget();
-  target?.focus();
-  modalTrigger = null;
-}
-
 function createItem(domain, item) {
   const key = getEntryKey(domain.id, item);
   const li = document.createElement("li");
@@ -583,7 +545,6 @@ function renderGlobalSearch(queryText) {
       selectDomain(domain.id);
       elements.search.value = "";
       renderDomain();
-      findEntryElement(domain, item)?.scrollIntoView({ block: "center" });
     });
 
     card.addEventListener("mouseenter", (event) => showTooltip(item, card, event));
