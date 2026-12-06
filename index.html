@@ -36,7 +36,7 @@
     <header class="topbar">
       <h1>[ KNOWLEDGE MATRIX ]</h1>
       <div class="controls" role="search">
-        <label class="search-label" for="searchInput">Szukaj w macierzy</label>
+        <label class="search-label" for="searchInput">Szukaj we wszystkich domenach</label>
         <input
           type="search"
           id="searchInput"
@@ -49,7 +49,19 @@
       </div>
     </header>
 
-    <main class="grid" id="app" aria-label="Macierz wiedzy z cyberbezpieczeństwa"></main>
+    <nav class="domain-nav" id="domainNav" aria-label="Domeny wiedzy"></nav>
+
+    <main class="grid" id="app" aria-label="Macierz wiedzy"></main>
+
+    <dialog id="detailModal" class="detail-modal" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <span class="modal-domain" id="modalDomain"></span>
+        <button class="modal-close" type="button" aria-label="Zamknij">×</button>
+      </div>
+      <h2 id="modalTitle"></h2>
+      <p id="modalDesc"></p>
+      <p class="modal-example" id="modalExample"></p>
+    </dialog>
 
     <div
       id="tooltip"

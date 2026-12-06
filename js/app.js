@@ -1,63 +1,163 @@
-import { SECURITY_DATA } from "./data.js";
+import { KNOWLEDGE_DOMAINS } from "./domain-registry.js";
 
-const STORAGE_KEY = "sec_matrix_done_v1";
+const LEGACY_STORAGE_KEY = "sec_matrix_done_v1";
+const STORAGE_KEY = "soc_recall_progress_v2";
+const DOMAIN_STORAGE_KEY = "soc_recall_selected_domain_v1";
 
 const elements = {
   app: document.querySelector("#app"),
   search: document.querySelector("#searchInput"),
   progress: document.querySelector("#progressText"),
+  domainNav: document.querySelector("#domainNav"),
   tooltip: document.querySelector("#tooltip"),
   tooltipTitle: document.querySelector("#ttTitle"),
   tooltipDesc: document.querySelector("#ttDesc"),
   tooltipExample: document.querySelector("#ttExample"),
+  modal: document.querySelector("#detailModal"),
+  modalTitle: document.querySelector("#modalTitle"),
+  modalDomain: document.querySelector("#modalDomain"),
+  modalDesc: document.querySelector("#modalDesc"),
+  modalExample: document.querySelector("#modalExample"),
 };
 
-function getValidSections() {
-  if (!Array.isArray(SECURITY_DATA)) return [];
+const domains = KNOWLEDGE_DOMAINS.filter(
+  (domain) => domain && typeof domain.id === "string" && Array.isArray(domain.data),
+).map((domain) => ({
+  ...domain,
+  sections: getValidSections(domain.id, domain.data),
+}));
 
-  return SECURITY_DATA
+let selectedDomainId = getStoredDomain();
+let doneSet = loadProgress();
+
+function getValidSections(domainId, data) {
+  return data
     .filter((section) => section && typeof section.category === "string")
     .map((section) => ({
       category: section.category,
       items: Array.isArray(section.items)
-        ? section.items.filter((item) => item && typeof item.name === "string" && item.name.trim())
+        ? section.items
+            .filter((item) => item && typeof item.name === "string" && item.name.trim())
+            .map((item) => ({
+              ...item,
+              id: typeof item.id === "string" && item.id.trim()
+                ? item.id.trim()
+                : `${domainId}-${slugify(item.name)}`,
+            }))
         : [],
     }));
 }
 
-const validSections = getValidSections();
-const knownNames = new Set(validSections.flatMap((section) => section.items.map((item) => item.name)));
+function slugify(value) {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "") || "entry";
+}
+
+function getEntryKey(domainId, item) {
+  return `${domainId}:${item.id}`;
+}
+
+function getAllItems() {
+  return domains.flatMap((domain) =>
+    domain.sections.flatMap((section) =>
+      section.items.map((item) => ({ domain, section, item })),
+    ),
+  );
+}
+
+function getStoredDomain() {
+  try {
+    const storedId = localStorage.getItem(DOMAIN_STORAGE_KEY);
+    if (domains.some((domain) => domain.id === storedId)) return storedId;
+  } catch (error) {
+    console.warn("Nie można odczytać wybranej domeny.", error);
+  }
+  return domains[0]?.id || "";
+}
 
 function loadProgress() {
   try {
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    const validStoredNames = Array.isArray(stored)
-      ? stored.filter((name) => typeof name === "string" && knownNames.has(name))
-      : [];
-    return new Set(validStoredNames);
+    const newStored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    if (Array.isArray(newStored)) {
+      const validKeys = new Set(getAllItems().map(({ domain, item }) => getEntryKey(domain.id, item)));
+      const valid = newStored.filter((key) => typeof key === "string" && validKeys.has(key));
+      if (valid.length > 0) return new Set(valid);
+    }
   } catch (error) {
-    console.warn("Nie można odczytać postępów z localStorage.", error);
+    console.warn("Nie można odczytać nowego stanu postępów.", error);
+  }
+
+  return migrateLegacyProgress();
+}
+
+function migrateLegacyProgress() {
+  try {
+    const legacy = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY) || "[]");
+    if (!Array.isArray(legacy)) return new Set();
+
+    const security = domains.find((domain) => domain.id === "security");
+    if (!security) return new Set();
+
+    const entriesByName = new Map();
+    security.sections.forEach((section) => {
+      section.items.forEach((item) => {
+        if (!entriesByName.has(item.name)) entriesByName.set(item.name, []);
+        entriesByName.get(item.name).push(item);
+      });
+    });
+
+    const migrated = new Set();
+    legacy.forEach((name) => {
+      if (typeof name !== "string") return;
+      const matches = entriesByName.get(name);
+      if (matches?.length === 1) {
+        migrated.add(getEntryKey("security", matches[0]));
+      }
+    });
+
+    if (migrated.size > 0) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...migrated]));
+    }
+    return migrated;
+  } catch (error) {
+    console.warn("Nie można zmigrować starego stanu postępów.", error);
     return new Set();
   }
 }
-
-let doneSet = loadProgress();
 
 function saveProgress() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify([...doneSet]));
   } catch (error) {
-    console.warn("Nie można zapisać postępów w localStorage.", error);
+    console.warn("Nie można zapisać postępów.", error);
   }
-  updateStats();
 }
 
-function getTotalItems() {
-  return validSections.reduce((total, section) => total + section.items.length, 0);
+function getSelectedDomain() {
+  return domains.find((domain) => domain.id === selectedDomainId) || domains[0];
+}
+
+function getTotalItems(domain) {
+  return domain.sections.reduce((total, section) => total + section.items.length, 0);
+}
+
+function getDoneItems(domain) {
+  return domain.sections.reduce((total, section) => total + section.items.filter(
+    (item) => doneSet.has(getEntryKey(domain.id, item)),
+  ).length, 0);
 }
 
 function updateStats() {
-  elements.progress.textContent = `${doneSet.size} / ${getTotalItems()}`;
+  const domain = getSelectedDomain();
+  if (!domain) {
+    elements.progress.textContent = "0 / 0";
+    return;
+  }
+  elements.progress.textContent = `${getDoneItems(domain)} / ${getTotalItems(domain)}`;
 }
 
 function showTooltip(item, anchor, event) {
@@ -113,14 +213,45 @@ function matchesSearch(item, query) {
     .some((value) => typeof value === "string" && value.toLowerCase().includes(query));
 }
 
-function createItem(item) {
+function openModal(domain, item) {
+  hideTooltip();
+  elements.modalTitle.textContent = item.name;
+  elements.modalDomain.textContent = domain.label;
+  elements.modalDesc.textContent = item.desc?.trim() || "Brak opisu — uzupełnij dane zagadnienia.";
+
+  if (typeof item.example === "string" && item.example.trim()) {
+    elements.modalExample.hidden = false;
+    elements.modalExample.textContent = item.example;
+  } else {
+    elements.modalExample.hidden = true;
+    elements.modalExample.textContent = "";
+  }
+
+  if (typeof elements.modal.showModal === "function") {
+    if (!elements.modal.open) elements.modal.showModal();
+  } else {
+    elements.modal.setAttribute("open", "");
+  }
+}
+
+function closeModal() {
+  if (typeof elements.modal.close === "function") {
+    elements.modal.close();
+  } else {
+    elements.modal.removeAttribute("open");
+  }
+}
+
+function createItem(domain, item) {
+  const key = getEntryKey(domain.id, item);
   const li = document.createElement("li");
-  li.className = doneSet.has(item.name) ? "done" : "";
+  li.className = doneSet.has(key) ? "done" : "";
+  li.tabIndex = 0;
 
   const label = document.createElement("label");
   const checkbox = document.createElement("input");
   checkbox.type = "checkbox";
-  checkbox.checked = doneSet.has(item.name);
+  checkbox.checked = doneSet.has(key);
   checkbox.setAttribute("aria-label", `Oznacz jako opanowane: ${item.name}`);
 
   const span = document.createElement("span");
@@ -132,13 +263,14 @@ function createItem(item) {
 
   checkbox.addEventListener("change", () => {
     if (checkbox.checked) {
-      doneSet.add(item.name);
+      doneSet.add(key);
       li.classList.add("done");
     } else {
-      doneSet.delete(item.name);
+      doneSet.delete(key);
       li.classList.remove("done");
     }
     saveProgress();
+    updateStats();
   });
 
   li.addEventListener("mouseenter", (event) => showTooltip(item, li, event));
@@ -146,7 +278,14 @@ function createItem(item) {
   li.addEventListener("mouseleave", hideTooltip);
   li.addEventListener("focusin", () => showTooltip(item, li));
   li.addEventListener("focusout", hideTooltip);
+  li.addEventListener("click", (event) => {
+    if (event.target !== checkbox) openModal(domain, item);
+  });
+  li.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") openModal(domain, item);
+  });
 
+  li.dataset.entryId = key;
   return li;
 }
 
@@ -164,12 +303,15 @@ function createEmptyState(query) {
   return empty;
 }
 
-function render(filter = "") {
-  const query = filter.trim().toLowerCase();
+function renderDomain(filter = "") {
+  const domain = getSelectedDomain();
+  if (!domain) return;
+
   elements.app.replaceChildren();
+  const query = filter.trim().toLowerCase();
   let resultCount = 0;
 
-  validSections.forEach((section) => {
+  domain.sections.forEach((section) => {
     const filteredItems = section.items.filter((item) => matchesSearch(item, query));
     if (filteredItems.length === 0) return;
 
@@ -181,21 +323,106 @@ function render(filter = "") {
     heading.textContent = section.category;
 
     const list = document.createElement("ul");
-    filteredItems.forEach((item) => list.appendChild(createItem(item)));
+    filteredItems.forEach((item) => list.appendChild(createItem(domain, item)));
 
     card.append(heading, list);
     elements.app.appendChild(card);
   });
 
-  if (resultCount === 0) {
-    elements.app.appendChild(createEmptyState(filter.trim()));
-  }
-
+  if (resultCount === 0) elements.app.appendChild(createEmptyState(filter.trim()));
   updateStats();
 }
 
-elements.search.addEventListener("input", (event) => render(event.target.value));
+function renderGlobalSearch(queryText) {
+  const query = queryText.trim().toLowerCase();
+  elements.app.replaceChildren();
+  if (!query) {
+    renderDomain();
+    return;
+  }
+
+  let resultCount = 0;
+  getAllItems().forEach(({ domain, section, item }) => {
+    if (!matchesSearch(item, query)) return;
+    resultCount += 1;
+
+    const card = document.createElement("section");
+    card.className = "card search-result";
+
+    const domainLabel = document.createElement("span");
+    domainLabel.className = "domain-label";
+    domainLabel.textContent = domain.label;
+
+    const heading = document.createElement("h2");
+    heading.textContent = item.name;
+
+    const category = document.createElement("p");
+    category.className = "result-category";
+    category.textContent = section.category;
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "result-open";
+    button.textContent = "Otwórz pojęcie";
+    button.addEventListener("click", () => {
+      selectDomain(domain.id);
+      elements.search.value = "";
+      renderDomain();
+      openModal(domain, item);
+      requestAnimationFrame(() => {
+        document.querySelector(`[data-entry-id="${CSS.escape(getEntryKey(domain.id, item))}"]`)?.scrollIntoView({ block: "center" });
+      });
+    });
+
+    card.append(domainLabel, heading, category, button);
+    elements.app.appendChild(card);
+  });
+
+  if (resultCount === 0) elements.app.appendChild(createEmptyState(queryText.trim()));
+}
+
+function renderDomainNavigation() {
+  elements.domainNav.replaceChildren();
+  domains.forEach((domain) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "domain-button";
+    button.textContent = domain.label;
+    button.dataset.domainId = domain.id;
+    button.setAttribute("aria-pressed", String(domain.id === selectedDomainId));
+    if (domain.id === selectedDomainId) button.classList.add("active");
+    button.addEventListener("click", () => {
+      selectDomain(domain.id);
+      elements.search.value = "";
+      renderDomain();
+    });
+    elements.domainNav.appendChild(button);
+  });
+}
+
+function selectDomain(domainId) {
+  if (!domains.some((domain) => domain.id === domainId)) return;
+  selectedDomainId = domainId;
+  try {
+    localStorage.setItem(DOMAIN_STORAGE_KEY, domainId);
+  } catch (error) {
+    console.warn("Nie można zapisać wybranej domeny.", error);
+  }
+  renderDomainNavigation();
+  updateStats();
+}
+
+elements.search.addEventListener("input", (event) => renderGlobalSearch(event.target.value));
+elements.modal.querySelector(".modal-close").addEventListener("click", closeModal);
+elements.modal.addEventListener("click", (event) => {
+  if (event.target === elements.modal) closeModal();
+});
+elements.modal.addEventListener("cancel", (event) => {
+  event.preventDefault();
+  closeModal();
+});
 window.addEventListener("scroll", hideTooltip, { passive: true });
 window.addEventListener("resize", hideTooltip);
 
-render();
+renderDomainNavigation();
+renderDomain();
