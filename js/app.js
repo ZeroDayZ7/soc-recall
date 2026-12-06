@@ -2,6 +2,7 @@ import { KNOWLEDGE_DOMAINS } from "./domain-registry.js";
 
 const LEGACY_STORAGE_KEY = "sec_matrix_done_v1";
 const STORAGE_KEY = "soc_recall_progress_v2";
+const MIGRATION_KEY = "soc_recall_progress_migrated_v2";
 const DOMAIN_STORAGE_KEY = "soc_recall_selected_domain_v1";
 
 const elements = {
@@ -27,8 +28,11 @@ const domains = KNOWLEDGE_DOMAINS.filter(
   sections: getValidSections(domain.id, domain.data),
 }));
 
+validateEntryIds(domains);
+
 let selectedDomainId = getStoredDomain();
 let doneSet = loadProgress();
+let modalTrigger = null;
 
 function getValidSections(domainId, data) {
   return data
@@ -38,12 +42,7 @@ function getValidSections(domainId, data) {
       items: Array.isArray(section.items)
         ? section.items
             .filter((item) => item && typeof item.name === "string" && item.name.trim())
-            .map((item) => ({
-              ...item,
-              id: typeof item.id === "string" && item.id.trim()
-                ? item.id.trim()
-                : `${domainId}-${slugify(item.name)}`,
-            }))
+            .map((item) => ({ ...item }))
         : [],
     }));
 }
@@ -80,28 +79,61 @@ function getStoredDomain() {
 }
 
 function loadProgress() {
+  let newRaw;
   try {
-    const newStored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    if (Array.isArray(newStored)) {
+    newRaw = localStorage.getItem(STORAGE_KEY);
+  } catch (error) {
+    console.warn("Nie można odczytać postępów z localStorage. Aplikacja działa bez zapisania stanu.", error);
+    return new Set();
+  }
+
+  if (newRaw !== null) {
+    try {
+      const stored = JSON.parse(newRaw);
+      if (!Array.isArray(stored)) {
+        console.warn("Nowy format postępów ma nieobsługiwany typ danych. Użyto pustego stanu.");
+        return new Set();
+      }
+
       const validKeys = new Set(getAllItems().map(({ domain, item }) => getEntryKey(domain.id, item)));
-      const valid = newStored.filter((key) => typeof key === "string" && validKeys.has(key));
-      if (valid.length > 0) return new Set(valid);
+      return new Set(stored.filter((key) => typeof key === "string" && validKeys.has(key)));
+    } catch (error) {
+      console.warn("Nie można odczytać nowego formatu postępów. Dane mają niepoprawny JSON.", error);
+      return new Set();
+    }
+  }
+
+  try {
+    if (localStorage.getItem(MIGRATION_KEY) === "completed") {
+      return new Set();
     }
   } catch (error) {
-    console.warn("Nie można odczytać nowego stanu postępów.", error);
+    console.warn("Nie można odczytać markera migracji postępów.", error);
   }
 
   return migrateLegacyProgress();
 }
 
 function migrateLegacyProgress() {
+  let legacy;
   try {
-    const legacy = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY) || "[]");
-    if (!Array.isArray(legacy)) return new Set();
+    const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (legacyRaw === null) legacy = [];
+    else legacy = JSON.parse(legacyRaw);
+  } catch (error) {
+    console.warn("Nie można odczytać starego stanu postępów. Migracja zostanie pominięta.", error);
+    return new Set();
+  }
 
-    const security = domains.find((domain) => domain.id === "security");
-    if (!security) return new Set();
+  if (!Array.isArray(legacy)) {
+    console.warn("Stary format postępów jest niepoprawny. Migracja zostanie pominięta.");
+    legacy = [];
+  }
 
+  const security = domains.find((domain) => domain.id === "security");
+  const migrated = new Set();
+
+  if (security) {
     const entriesByName = new Map();
     security.sections.forEach((section) => {
       section.items.forEach((item) => {
@@ -110,7 +142,6 @@ function migrateLegacyProgress() {
       });
     });
 
-    const migrated = new Set();
     legacy.forEach((name) => {
       if (typeof name !== "string") return;
       const matches = entriesByName.get(name);
@@ -118,15 +149,16 @@ function migrateLegacyProgress() {
         migrated.add(getEntryKey("security", matches[0]));
       }
     });
-
-    if (migrated.size > 0) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify([...migrated]));
-    }
-    return migrated;
-  } catch (error) {
-    console.warn("Nie można zmigrować starego stanu postępów.", error);
-    return new Set();
   }
+
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([...migrated]));
+    localStorage.setItem(MIGRATION_KEY, "completed");
+  } catch (error) {
+    console.warn("Nie udało się zapisać zmigrowanego postępu. Stary zapis nie został usunięty.", error);
+  }
+
+  return migrated;
 }
 
 function saveProgress() {
@@ -213,8 +245,9 @@ function matchesSearch(item, query) {
     .some((value) => typeof value === "string" && value.toLowerCase().includes(query));
 }
 
-function openModal(domain, item) {
+function openModal(domain, item, trigger = document.activeElement) {
   hideTooltip();
+  modalTrigger = trigger instanceof HTMLElement ? trigger : null;
   elements.modalTitle.textContent = item.name;
   elements.modalDomain.textContent = domain.label;
   elements.modalDesc.textContent = item.desc?.trim() || "Brak opisu — uzupełnij dane zagadnienia.";
@@ -232,6 +265,7 @@ function openModal(domain, item) {
   } else {
     elements.modal.setAttribute("open", "");
   }
+  elements.modal.querySelector(".modal-close")?.focus();
 }
 
 function closeModal() {
@@ -240,6 +274,8 @@ function closeModal() {
   } else {
     elements.modal.removeAttribute("open");
   }
+  modalTrigger?.focus();
+  modalTrigger = null;
 }
 
 function createItem(domain, item) {
@@ -279,10 +315,14 @@ function createItem(domain, item) {
   li.addEventListener("focusin", () => showTooltip(item, li));
   li.addEventListener("focusout", hideTooltip);
   li.addEventListener("click", (event) => {
-    if (event.target !== checkbox) openModal(domain, item);
+    if (event.target !== checkbox) openModal(domain, item, li);
   });
   li.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") openModal(domain, item);
+    if (event.target === checkbox) return;
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      openModal(domain, item, li);
+    }
   });
 
   li.dataset.entryId = key;
@@ -426,3 +466,31 @@ window.addEventListener("resize", hideTooltip);
 
 renderDomainNavigation();
 renderDomain();
+
+function validateEntryIds(domainList) {
+  const qualifiedIds = new Map();
+
+  domainList.forEach((domain) => {
+    const domainIds = new Set();
+    domain.sections.forEach((section) => {
+      section.items.forEach((item) => {
+        if (typeof item.id !== "string" || item.id.trim() === "") {
+          console.error(`Niepoprawny identyfikator wpisu: domena "${domain.id}", pojęcie "${item.name}" — brak jawnego ID.`);
+          return;
+        }
+
+        const id = item.id.trim();
+        if (domainIds.has(id)) {
+          console.error(`Zduplikowany ID „${id}” w domenie „${domain.id}” — pojęcie „${item.name}”.`);
+        }
+        domainIds.add(id);
+
+        const qualifiedId = `${domain.id}:${id}`;
+        if (qualifiedIds.has(qualifiedId)) {
+          console.error(`Zduplikowany pełny ID „${qualifiedId}” — pojęcie „${item.name}”.`);
+        }
+        qualifiedIds.set(qualifiedId, item.name);
+      });
+    });
+  });
+}
