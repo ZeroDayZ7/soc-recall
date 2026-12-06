@@ -30,9 +30,13 @@ function validateRequiredDom() {
     ["tooltipDesc", "#ttDesc"],
     ["tooltipExample", "#ttExample"],
   ];
-  const missing = required.filter(([name]) => !elements[name]).map(([, selector]) => selector);
+  const missing = required
+    .filter(([name]) => !elements[name])
+    .map(([, selector]) => selector);
   if (missing.length > 0) {
-    throw new Error(`SOC Recall: missing required DOM element(s): ${missing.join(", ")}`);
+    throw new Error(
+      `SOC Recall: missing required DOM element(s): ${missing.join(", ")}`,
+    );
   }
 }
 
@@ -55,12 +59,17 @@ function validateRegistry(registry) {
     }
 
     const domainId = typeof domain.id === "string" ? domain.id.trim() : "";
-    const domainLabel = typeof domain.label === "string" ? domain.label.trim() : "";
+    const domainLabel =
+      typeof domain.label === "string" ? domain.label.trim() : "";
 
     if (!domainId) {
-      errors.push(`Domain at index ${domainIndex}: explicit, non-empty id is required.`);
+      errors.push(
+        `Domain at index ${domainIndex}: explicit, non-empty id is required.`,
+      );
     } else if (!/^[a-z0-9][a-z0-9_-]*$/i.test(domainId)) {
-      errors.push(`Domain "${domainId}" at index ${domainIndex}: invalid domain id; use letters, digits, hyphens or underscores.`);
+      errors.push(
+        `Domain "${domainId}" at index ${domainIndex}: invalid domain id; use letters, digits, hyphens or underscores.`,
+      );
     } else if (domainIds.has(domainId)) {
       errors.push(`Domain id "${domainId}" is duplicated.`);
     } else {
@@ -68,35 +77,49 @@ function validateRegistry(registry) {
     }
 
     if (!domainLabel) {
-      errors.push(`Domain "${domainId || `[index ${domainIndex}]`}": label must be a non-empty string.`);
+      errors.push(
+        `Domain "${domainId || `[index ${domainIndex}]`}": label must be a non-empty string.`,
+      );
     }
     if (!Array.isArray(domain.data)) {
-      errors.push(`Domain "${domainId || `[index ${domainIndex}]`}": data must be an array.`);
+      errors.push(
+        `Domain "${domainId || `[index ${domainIndex}]`}": data must be an array.`,
+      );
       return;
     }
 
     const domainEntryIds = new Set();
     domain.data.forEach((section, sectionIndex) => {
-      const sectionName = section && typeof section.category === "string" && section.category.trim()
-        ? section.category.trim()
-        : `[section index ${sectionIndex}]`;
+      const sectionName =
+        section &&
+        typeof section.category === "string" &&
+        section.category.trim()
+          ? section.category.trim()
+          : `[section index ${sectionIndex}]`;
 
       if (!section || typeof section !== "object") {
-        errors.push(`Domain "${domainId}" section ${sectionIndex}: section is not an object.`);
+        errors.push(
+          `Domain "${domainId}" section ${sectionIndex}: section is not an object.`,
+        );
         return;
       }
       if (typeof section.category !== "string" || !section.category.trim()) {
-        errors.push(`Domain "${domainId}" section ${sectionIndex}: category must be a non-empty string.`);
+        errors.push(
+          `Domain "${domainId}" section ${sectionIndex}: category must be a non-empty string.`,
+        );
       }
       if (!Array.isArray(section.items)) {
-        errors.push(`Domain "${domainId}", section "${sectionName}": items must be an array.`);
+        errors.push(
+          `Domain "${domainId}", section "${sectionName}": items must be an array.`,
+        );
         return;
       }
 
       section.items.forEach((item, itemIndex) => {
-        const entryName = item && typeof item.name === "string" && item.name.trim()
-          ? item.name.trim()
-          : `[item index ${itemIndex}]`;
+        const entryName =
+          item && typeof item.name === "string" && item.name.trim()
+            ? item.name.trim()
+            : `[item index ${itemIndex}]`;
         const location = `Domain "${domainId}", section "${sectionName}", entry "${entryName}"`;
 
         if (!item || typeof item !== "object") {
@@ -111,18 +134,26 @@ function validateRegistry(registry) {
         if (!id) {
           errors.push(`${location}: explicit, non-empty id is required.`);
         } else if (typeof item.id !== "string" || item.id !== id) {
-          errors.push(`${location}: id must be a non-empty string without surrounding whitespace.`);
+          errors.push(
+            `${location}: id must be a non-empty string without surrounding whitespace.`,
+          );
         } else if (!/^[a-z0-9][a-z0-9._:-]*$/i.test(id)) {
-          errors.push(`${location}: id "${id}" contains unsupported characters; use letters, digits, dots, colons, underscores or hyphens.`);
+          errors.push(
+            `${location}: id "${id}" contains unsupported characters; use letters, digits, dots, colons, underscores or hyphens.`,
+          );
         } else {
           if (domainEntryIds.has(id)) {
-            errors.push(`${location}: duplicate id "${id}" within domain "${domainId}".`);
+            errors.push(
+              `${location}: duplicate id "${id}" within domain "${domainId}".`,
+            );
           }
           domainEntryIds.add(id);
 
           const qualifiedId = `${domainId}:${id}`;
           if (qualifiedIds.has(qualifiedId)) {
-            errors.push(`${location}: duplicate fully qualified id "${qualifiedId}" (already used by "${qualifiedIds.get(qualifiedId)}").`);
+            errors.push(
+              `${location}: duplicate fully qualified id "${qualifiedId}" (already used by "${qualifiedIds.get(qualifiedId)}").`,
+            );
           } else {
             qualifiedIds.set(qualifiedId, location);
           }
@@ -143,7 +174,9 @@ function validateRegistry(registry) {
 
 const registryValidation = validateRegistry(KNOWLEDGE_DOMAINS);
 if (!registryValidation.valid) {
-  throw new Error(`SOC Recall registry validation failed:\n- ${registryValidation.errors.join("\n- ")}`);
+  throw new Error(
+    `SOC Recall registry validation failed:\n- ${registryValidation.errors.join("\n- ")}`,
+  );
 }
 
 try {
@@ -152,7 +185,8 @@ try {
   console.error(error);
   const app = document.querySelector("#app");
   if (app) {
-    app.textContent = "Błąd inicjalizacji aplikacji. Sprawdź konsolę przeglądarki.";
+    app.textContent =
+      "Błąd inicjalizacji aplikacji. Sprawdź konsolę przeglądarki.";
   }
   throw error;
 }
@@ -191,7 +225,9 @@ function getEntryKey(domainId, item) {
 }
 
 function getValidEntryKeys() {
-  return new Set(allItems.map(({ domain, item }) => getEntryKey(domain.id, item)));
+  return new Set(
+    allItems.map(({ domain, item }) => getEntryKey(domain.id, item)),
+  );
 }
 
 function readStorage(key) {
@@ -221,7 +257,8 @@ function markMigrationStatus(status) {
 
 function getStoredDomain() {
   const result = readStorage(DOMAIN_STORAGE_KEY);
-  if (result.ok && domains.some((domain) => domain.id === result.value)) return result.value;
+  if (result.ok && domains.some((domain) => domain.id === result.value))
+    return result.value;
   return domains[0]?.id || "";
 }
 
@@ -233,21 +270,32 @@ function loadProgress() {
     try {
       const stored = JSON.parse(newProgress.value);
       if (!Array.isArray(stored)) {
-        console.warn("Nowy format postępów ma nieobsługiwany typ danych. Użyto pustego stanu.");
+        console.warn(
+          "Nowy format postępów ma nieobsługiwany typ danych. Użyto pustego stanu.",
+        );
         return new Set();
       }
 
       const validKeys = getValidEntryKeys();
-      return new Set(stored.filter((key) => typeof key === "string" && validKeys.has(key)));
+      return new Set(
+        stored.filter((key) => typeof key === "string" && validKeys.has(key)),
+      );
     } catch (error) {
-      console.warn("Nowy format postępów ma niepoprawny JSON. Użyto pustego stanu.", error);
+      console.warn(
+        "Nowy format postępów ma niepoprawny JSON. Użyto pustego stanu.",
+        error,
+      );
       return new Set();
     }
   }
 
   const migrationMarker = readStorage(MIGRATION_KEY);
-  if (migrationMarker.ok &&
-      [MIGRATION_COMPLETED, MIGRATION_SKIPPED, MIGRATION_FAILED].includes(migrationMarker.value)) {
+  if (
+    migrationMarker.ok &&
+    [MIGRATION_COMPLETED, MIGRATION_SKIPPED, MIGRATION_FAILED].includes(
+      migrationMarker.value,
+    )
+  ) {
     return new Set();
   }
 
@@ -266,13 +314,18 @@ function migrateLegacyProgress() {
   try {
     legacy = JSON.parse(legacyResult.value);
   } catch (error) {
-    console.warn("Stare dane postępów mają niepoprawny JSON. Migracja zostanie pominięta.", error);
+    console.warn(
+      "Stare dane postępów mają niepoprawny JSON. Migracja zostanie pominięta.",
+      error,
+    );
     markMigrationStatus(MIGRATION_SKIPPED);
     return new Set();
   }
 
   if (!Array.isArray(legacy)) {
-    console.warn("Stary format postępów jest niepoprawny. Migracja zostanie pominięta.");
+    console.warn(
+      "Stary format postępów jest niepoprawny. Migracja zostanie pominięta.",
+    );
     markMigrationStatus(MIGRATION_SKIPPED);
     return new Set();
   }
@@ -300,7 +353,9 @@ function migrateLegacyProgress() {
 
   if (!writeStorage(STORAGE_KEY, JSON.stringify([...migrated]))) {
     markMigrationStatus(MIGRATION_FAILED);
-    console.warn("Migracja została zatrzymana, ponieważ nie udało się zapisać nowego stanu postępów.");
+    console.warn(
+      "Migracja została zatrzymana, ponieważ nie udało się zapisać nowego stanu postępów.",
+    );
     return new Set();
   }
 
@@ -322,14 +377,20 @@ function getSelectedDomain() {
 }
 
 function getTotalItems(domain) {
-  return domain.sections.reduce((total, section) => total + section.items.length, 0);
+  return domain.sections.reduce(
+    (total, section) => total + section.items.length,
+    0,
+  );
 }
 
 function getDoneItems(domain) {
-  return domain.sections.reduce((total, section) =>
-    total + section.items.filter((item) =>
-      doneSet.has(getEntryKey(domain.id, item)),
-    ).length, 0);
+  return domain.sections.reduce(
+    (total, section) =>
+      total +
+      section.items.filter((item) => doneSet.has(getEntryKey(domain.id, item)))
+        .length,
+    0,
+  );
 }
 
 function updateStats() {
@@ -344,7 +405,8 @@ function showTooltip(item, anchor, event) {
 
   if (elements.tooltipTitle) elements.tooltipTitle.textContent = item.name;
   if (elements.tooltipDesc) {
-    elements.tooltipDesc.textContent = item.desc || "Brak opisu — uzupełnij dane zagadnienia.";
+    elements.tooltipDesc.textContent =
+      item.desc || "Brak opisu — uzupełnij dane zagadnienia.";
   }
 
   if (elements.tooltipExample) {
@@ -369,14 +431,19 @@ function showTooltip(item, anchor, event) {
 }
 
 function moveTooltip(clientX, clientY) {
-  if (!elements.tooltip || !elements.tooltip.classList.contains("visible")) return;
+  if (!elements.tooltip || !elements.tooltip.classList.contains("visible"))
+    return;
 
   pendingTooltipPosition = { clientX, clientY };
   if (tooltipFrame !== null) return;
 
   tooltipFrame = window.requestAnimationFrame(() => {
     tooltipFrame = null;
-    if (!pendingTooltipPosition || !elements.tooltip.classList.contains("visible")) return;
+    if (
+      !pendingTooltipPosition ||
+      !elements.tooltip.classList.contains("visible")
+    )
+      return;
 
     tooltipRect = elements.tooltip.getBoundingClientRect();
 
@@ -395,8 +462,14 @@ function moveTooltip(clientX, clientY) {
       y = yPointer - tooltipRect.height - pointerOffset;
     }
 
-    x = Math.max(viewportPadding, Math.min(x, window.innerWidth - tooltipRect.width - viewportPadding));
-    y = Math.max(viewportPadding, Math.min(y, window.innerHeight - tooltipRect.height - viewportPadding));
+    x = Math.max(
+      viewportPadding,
+      Math.min(x, window.innerWidth - tooltipRect.width - viewportPadding),
+    );
+    y = Math.max(
+      viewportPadding,
+      Math.min(y, window.innerHeight - tooltipRect.height - viewportPadding),
+    );
     elements.tooltip.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
   });
 }
@@ -417,8 +490,9 @@ function hideTooltip() {
 
 function matchesSearch(item, query) {
   if (!query) return true;
-  return [item.name, item.desc, item.example]
-    .some((value) => typeof value === "string" && value.toLowerCase().includes(query));
+  return [item.name, item.desc, item.example].some(
+    (value) => typeof value === "string" && value.toLowerCase().includes(query),
+  );
 }
 
 function createItem(domain, item) {
@@ -426,6 +500,7 @@ function createItem(domain, item) {
   const li = document.createElement("li");
   li.className = doneSet.has(key) ? "done" : "";
   li.tabIndex = 0;
+  li.dataset.entryId = key;
 
   const label = document.createElement("label");
   const checkbox = document.createElement("input");
@@ -452,29 +527,6 @@ function createItem(domain, item) {
     updateStats();
   });
 
-  li.addEventListener("mouseenter", (event) => showTooltip(item, li, event));
-  li.addEventListener("mousemove", (event) => {
-    if (elements.tooltip?.classList.contains("visible")) {
-      moveTooltip(event.clientX, event.clientY);
-    }
-  });
-  li.addEventListener("mouseleave", hideTooltip);
-  li.addEventListener("focusin", () => showTooltip(item, li));
-  li.addEventListener("focusout", hideTooltip);
-  li.addEventListener("click", (event) => {
-    if (event.target !== checkbox && !label.contains(event.target)) {
-      showTooltip(item, li, event);
-    }
-  });
-  li.addEventListener("keydown", (event) => {
-    if (event.target === checkbox) return;
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      showTooltip(item, li);
-    }
-  });
-
-  li.dataset.entryId = key;
   return li;
 }
 
@@ -502,7 +554,9 @@ function renderDomain(filter = "") {
   let resultCount = 0;
 
   domain.sections.forEach((section) => {
-    const filteredItems = section.items.filter((item) => matchesSearch(item, query));
+    const filteredItems = section.items.filter((item) =>
+      matchesSearch(item, query),
+    );
     if (filteredItems.length === 0) return;
 
     resultCount += filteredItems.length;
@@ -519,7 +573,8 @@ function renderDomain(filter = "") {
     elements.app.appendChild(card);
   });
 
-  if (resultCount === 0) elements.app.appendChild(createEmptyState(filter.trim()));
+  if (resultCount === 0)
+    elements.app.appendChild(createEmptyState(filter.trim()));
 }
 
 function renderGlobalSearch(queryText) {
@@ -551,6 +606,7 @@ function renderGlobalSearch(queryText) {
     category.textContent = section.category;
 
     card.tabIndex = 0;
+    card.dataset.entryId = getEntryKey(domain.id, item);
     card.setAttribute("role", "button");
     card.setAttribute("aria-label", `Pokaż pojęcie ${item.name} w domenie ${domain.label}`);
 
@@ -567,21 +623,12 @@ function renderGlobalSearch(queryText) {
       }
     });
 
-    card.addEventListener("mouseenter", (event) => showTooltip(item, card, event));
-    card.addEventListener("mousemove", (event) => {
-      if (elements.tooltip?.classList.contains("visible")) {
-        moveTooltip(event.clientX, event.clientY);
-      }
-    });
-    card.addEventListener("mouseleave", hideTooltip);
-    card.addEventListener("focusin", () => showTooltip(item, card));
-    card.addEventListener("focusout", hideTooltip);
-
     card.append(domainLabel, heading, category);
     elements.app.appendChild(card);
   });
 
-  if (resultCount === 0) elements.app.appendChild(createEmptyState(queryText.trim()));
+  if (resultCount === 0)
+    elements.app.appendChild(createEmptyState(queryText.trim()));
 }
 
 function renderDomainNavigation() {
@@ -631,3 +678,116 @@ window.addEventListener("scroll", hideTooltip, { passive: true });
 window.addEventListener("resize", hideTooltip);
 
 selectDomain(selectedDomainId);
+
+function getEntryFromTarget(target) {
+  const entryElement =
+    target instanceof Element
+      ? target.closest("li[data-entry-id], .search-result[data-entry-id]")
+      : null;
+  if (!entryElement) return null;
+
+  return (
+    allItems.find(
+      ({ domain, item }) =>
+        entryElement.dataset.entryId === getEntryKey(domain.id, item),
+    ) || null
+  );
+}
+
+elements.app.addEventListener("mouseover", (event) => {
+  const entry = getEntryFromTarget(event.target);
+  const entryElement =
+    event.target instanceof Element
+      ? event.target.closest("li[data-entry-id], .search-result[data-entry-id]")
+      : null;
+  if (entry && entryElement) showTooltip(entry.item, entryElement, event);
+});
+
+elements.app.addEventListener("mousemove", (event) => {
+  if (
+    !elements.tooltip?.classList.contains("visible") ||
+    !getEntryFromTarget(event.target)
+  )
+    return;
+  moveTooltip(event.clientX, event.clientY);
+});
+
+elements.app.addEventListener("mouseout", (event) => {
+  if (
+    !(event.target instanceof Element) ||
+    !(event.relatedTarget instanceof Node)
+  ) {
+    hideTooltip();
+    return;
+  }
+
+  const fromElement = event.target.closest(
+    "li[data-entry-id], .search-result[data-entry-id]",
+  );
+  const toElement =
+    event.relatedTarget instanceof Element
+      ? event.relatedTarget.closest(
+          "li[data-entry-id], .search-result[data-entry-id]",
+        )
+      : null;
+  if (fromElement !== toElement) hideTooltip();
+});
+
+elements.app.addEventListener("focusin", (event) => {
+  const entry = getEntryFromTarget(event.target);
+  const entryElement =
+    event.target instanceof Element
+      ? event.target.closest("li[data-entry-id], .search-result[data-entry-id]")
+      : null;
+  if (entry && entryElement) showTooltip(entry.item, entryElement);
+});
+
+elements.app.addEventListener("focusout", (event) => {
+  if (!(event.relatedTarget instanceof Element)) {
+    hideTooltip();
+    return;
+  }
+
+  const fromElement = event.target.closest(
+    "li[data-entry-id], .search-result[data-entry-id]",
+  );
+  const toElement = event.relatedTarget.closest(
+    "li[data-entry-id], .search-result[data-entry-id]",
+  );
+  if (fromElement !== toElement) hideTooltip();
+});
+
+elements.app.addEventListener("click", (event) => {
+  const entry = getEntryFromTarget(event.target);
+  const entryElement =
+    event.target instanceof Element
+      ? event.target.closest("li[data-entry-id], .search-result[data-entry-id]")
+      : null;
+  if (!entry || !entryElement) return;
+
+  if (
+    entryElement.matches("li[data-entry-id]") &&
+    event.target !== entryElement.querySelector("input[type='checkbox']")
+  ) {
+    showTooltip(entry.item, entryElement, event);
+  }
+});
+
+elements.app.addEventListener("keydown", (event) => {
+  if (event.target instanceof HTMLInputElement) return;
+
+  const entry = getEntryFromTarget(event.target);
+  const entryElement =
+    event.target instanceof Element
+      ? event.target.closest("li[data-entry-id], .search-result[data-entry-id]")
+      : null;
+  if (
+    entry &&
+    entryElement &&
+    entryElement.matches("li[data-entry-id]") &&
+    (event.key === "Enter" || event.key === " ")
+  ) {
+    event.preventDefault();
+    showTooltip(entry.item, entryElement);
+  }
+});
