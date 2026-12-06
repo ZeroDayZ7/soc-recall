@@ -289,22 +289,6 @@ input[type="checkbox"] {
   margin-bottom: 12px;
 }
 
-.result-open {
-  align-self: flex-start;
-  border: 1px solid var(--accent);
-  background: transparent;
-  color: var(--accent);
-  font-family: inherit;
-  font-size: 12px;
-  padding: 7px 10px;
-  cursor: help;
-}
-
-.result-open:hover,
-.result-open:focus-visible {
-  background: var(--accent-dim);
-}
-
 @media (max-width: 640px) {
   body {
     padding: 12px;

@@ -550,13 +550,21 @@ function renderGlobalSearch(queryText) {
     category.className = "result-category";
     category.textContent = section.category;
 
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "result-open";
-    button.textContent = "Pokaż pojęcie";
-    button.addEventListener("click", () => {
+    card.tabIndex = 0;
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-label", `Pokaż pojęcie ${item.name} w domenie ${domain.label}`);
+
+    const navigateToEntry = () => {
       selectDomain(domain.id);
       elements.search.value = "";
+    };
+
+    card.addEventListener("click", navigateToEntry);
+    card.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        navigateToEntry();
+      }
     });
 
     card.addEventListener("mouseenter", (event) => showTooltip(item, card, event));
@@ -569,7 +577,7 @@ function renderGlobalSearch(queryText) {
     card.addEventListener("focusin", () => showTooltip(item, card));
     card.addEventListener("focusout", hideTooltip);
 
-    card.append(domainLabel, heading, category, button);
+    card.append(domainLabel, heading, category);
     elements.app.appendChild(card);
   });
 
