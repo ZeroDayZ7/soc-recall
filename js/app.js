@@ -182,6 +182,8 @@ const allItems = domains.flatMap((domain) =>
 let selectedDomainId = getStoredDomain();
 let doneSet = loadProgress();
 let tooltipRect = null;
+let tooltipFrame = null;
+let pendingTooltipPosition = null;
 let lastProgressSerialized = JSON.stringify([...doneSet]);
 
 function getEntryKey(domainId, item) {
@@ -357,7 +359,6 @@ function showTooltip(item, anchor, event) {
 
   elements.tooltip.classList.add("visible");
   elements.tooltip.setAttribute("aria-hidden", "false");
-  tooltipRect = elements.tooltip.getBoundingClientRect();
 
   if (event?.clientX >= 0 && event?.clientY >= 0) {
     moveTooltip(event.clientX, event.clientY);
@@ -368,29 +369,50 @@ function showTooltip(item, anchor, event) {
 }
 
 function moveTooltip(clientX, clientY) {
-  if (!elements.tooltip || !elements.tooltip.classList.contains("visible") || !tooltipRect) return;
+  if (!elements.tooltip || !elements.tooltip.classList.contains("visible")) return;
 
-  const viewportPadding = 8;
-  const pointerOffset = 14;
-  let x = clientX + pointerOffset;
-  let y = clientY + pointerOffset;
+  pendingTooltipPosition = { clientX, clientY };
+  if (tooltipFrame !== null) return;
 
-  if (x + tooltipRect.width > window.innerWidth - viewportPadding) {
-    x = clientX - tooltipRect.width - pointerOffset;
-  }
-  if (y + tooltipRect.height > window.innerHeight - viewportPadding) {
-    y = clientY - tooltipRect.height - pointerOffset;
-  }
+  tooltipFrame = window.requestAnimationFrame(() => {
+    tooltipFrame = null;
+    if (!pendingTooltipPosition || !elements.tooltip.classList.contains("visible")) return;
 
-  elements.tooltip.style.left = `${Math.max(viewportPadding, Math.min(x, window.innerWidth - tooltipRect.width - viewportPadding))}px`;
-  elements.tooltip.style.top = `${Math.max(viewportPadding, Math.min(y, window.innerHeight - tooltipRect.height - viewportPadding))}px`;
+    tooltipRect = elements.tooltip.getBoundingClientRect();
+
+    const { clientX: xPointer, clientY: yPointer } = pendingTooltipPosition;
+    pendingTooltipPosition = null;
+
+    const viewportPadding = 8;
+    const pointerOffset = 14;
+    let x = xPointer + pointerOffset;
+    let y = yPointer + pointerOffset;
+
+    if (x + tooltipRect.width > window.innerWidth - viewportPadding) {
+      x = xPointer - tooltipRect.width - pointerOffset;
+    }
+    if (y + tooltipRect.height > window.innerHeight - viewportPadding) {
+      y = yPointer - tooltipRect.height - pointerOffset;
+    }
+
+    x = Math.max(viewportPadding, Math.min(x, window.innerWidth - tooltipRect.width - viewportPadding));
+    y = Math.max(viewportPadding, Math.min(y, window.innerHeight - tooltipRect.height - viewportPadding));
+    elements.tooltip.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+  });
 }
 
 function hideTooltip() {
   if (!elements.tooltip) return;
+
+  if (tooltipFrame !== null) {
+    window.cancelAnimationFrame(tooltipFrame);
+    tooltipFrame = null;
+  }
+  pendingTooltipPosition = null;
   elements.tooltip.classList.remove("visible");
   elements.tooltip.setAttribute("aria-hidden", "true");
   tooltipRect = null;
+  elements.tooltip.style.transform = "translate3d(0, 0, 0)";
 }
 
 function matchesSearch(item, query) {
@@ -427,10 +449,7 @@ function createItem(domain, item) {
       li.classList.remove("done");
     }
     saveProgress();
-    const domain = getSelectedDomain();
-    if (domain) {
-      elements.progress.textContent = `${getDoneItems(domain)} / ${getTotalItems(domain)}`;
-    }
+    updateStats();
   });
 
   li.addEventListener("mouseenter", (event) => showTooltip(item, li, event));
@@ -599,5 +618,8 @@ elements.search.addEventListener("input", (event) => {
     renderGlobalSearch(query);
   }
 });
+
+window.addEventListener("scroll", hideTooltip, { passive: true });
+window.addEventListener("resize", hideTooltip);
 
 selectDomain(selectedDomainId);
