@@ -178,13 +178,11 @@ li:focus-within {
 }
 
 li.done .label {
-  text-decoration: line-through;
   color: var(--muted);
 }
 
 li label {
   display: flex;
-  align-items: flex-start;
   gap: 8px;
   width: 100%;
   cursor: help;
@@ -192,7 +190,6 @@ li label {
 
 input[type="checkbox"] {
   flex: 0 0 auto;
-  margin-top: 2px;
   accent-color: var(--ok);
   cursor: help;
 }
