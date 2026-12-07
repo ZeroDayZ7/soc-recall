@@ -213,6 +213,13 @@ const allItems = domains.flatMap((domain) =>
   ),
 );
 
+const entryByKey = new Map(
+  allItems.map((entry) => [
+    getEntryKey(entry.domain.id, entry.item),
+    entry,
+  ]),
+);
+
 let selectedDomainId = getStoredDomain();
 let doneSet = loadProgress();
 let tooltipRect = null;
@@ -678,25 +685,22 @@ elements.search.addEventListener("input", (event) => {
   }
 });
 
+const ENTRY_SELECTOR = "li[data-entry-id], .search-result[data-entry-id]";
+
+function getEntryFromTarget(target) {
+  if (!(target instanceof Element)) return null;
+
+  const entryElement = target.closest(ENTRY_SELECTOR);
+  if (!entryElement) return null;
+
+  const entry = entryByKey.get(entryElement.dataset.entryId);
+  return entry ? { ...entry, entryElement } : null;
+}
+
 window.addEventListener("scroll", hideTooltip, { passive: true });
 window.addEventListener("resize", hideTooltip);
 
 selectDomain(selectedDomainId);
-
-function getEntryFromTarget(target) {
-  const entryElement =
-    target instanceof Element
-      ? target.closest("li[data-entry-id], .search-result[data-entry-id]")
-      : null;
-  if (!entryElement) return null;
-
-  return (
-    allItems.find(
-      ({ domain, item }) =>
-        entryElement.dataset.entryId === getEntryKey(domain.id, item),
-    ) || null
-  );
-}
 
 elements.app.addEventListener("pointerdown", (event) => {
   tooltipInteractionMode = event.pointerType === "touch" ? "touch" : "mouse";
@@ -705,11 +709,7 @@ elements.app.addEventListener("pointerdown", (event) => {
 elements.app.addEventListener("mouseover", (event) => {
   tooltipInteractionMode = "mouse";
   const entry = getEntryFromTarget(event.target);
-  const entryElement =
-    event.target instanceof Element
-      ? event.target.closest("li[data-entry-id], .search-result[data-entry-id]")
-      : null;
-  if (entry && entryElement) showTooltip(entry.item, entryElement, event);
+  if (entry) showTooltip(entry.item, entry.entryElement, event);
 });
 
 elements.app.addEventListener("mousemove", (event) => {
@@ -731,14 +731,10 @@ elements.app.addEventListener("mouseout", (event) => {
     return;
   }
 
-  const fromElement = event.target.closest(
-    "li[data-entry-id], .search-result[data-entry-id]",
-  );
+  const fromElement = event.target.closest(ENTRY_SELECTOR);
   const toElement =
     event.relatedTarget instanceof Element
-      ? event.relatedTarget.closest(
-          "li[data-entry-id], .search-result[data-entry-id]",
-        )
+      ? event.relatedTarget.closest(ENTRY_SELECTOR)
       : null;
   if (fromElement !== toElement) hideTooltip();
 });
@@ -747,11 +743,7 @@ elements.app.addEventListener("focusin", (event) => {
   if (tooltipInteractionMode === "mouse") return;
 
   const entry = getEntryFromTarget(event.target);
-  const entryElement =
-    event.target instanceof Element
-      ? event.target.closest("li[data-entry-id], .search-result[data-entry-id]")
-      : null;
-  if (entry && entryElement) showTooltip(entry.item, entryElement);
+  if (entry) showTooltip(entry.item, entry.entryElement);
 });
 
 elements.app.addEventListener("focusout", (event) => {
@@ -762,12 +754,8 @@ elements.app.addEventListener("focusout", (event) => {
     return;
   }
 
-  const fromElement = event.target.closest(
-    "li[data-entry-id], .search-result[data-entry-id]",
-  );
-  const toElement = event.relatedTarget.closest(
-    "li[data-entry-id], .search-result[data-entry-id]",
-  );
+  const fromElement = event.target.closest(ENTRY_SELECTOR);
+  const toElement = event.relatedTarget.closest(ENTRY_SELECTOR);
   if (fromElement !== toElement) hideTooltip();
 });
 
@@ -775,18 +763,18 @@ elements.app.addEventListener("click", (event) => {
   tooltipInteractionMode = event.pointerType === "touch" ? "touch" : "mouse";
 
   const entry = getEntryFromTarget(event.target);
-  const entryElement =
-    event.target instanceof Element
-      ? event.target.closest("li[data-entry-id], .search-result[data-entry-id]")
-      : null;
-  if (!entry || !entryElement) return;
+  if (!entry) return;
 
   if (
     tooltipInteractionMode !== "mouse" &&
-    entryElement.matches("li[data-entry-id]") &&
-    event.target !== entryElement.querySelector("input[type='checkbox']")
+    entry.entryElement.matches("li[data-entry-id]") &&
+    event.target !== entry.entryElement.querySelector("input[type='checkbox']")
   ) {
-    showTooltip(entry.item, entryElement, event.pointerType ? event : undefined);
+    showTooltip(
+      entry.item,
+      entry.entryElement,
+      event.pointerType ? event : undefined,
+    );
   }
 });
 
@@ -795,17 +783,12 @@ elements.app.addEventListener("keydown", (event) => {
   if (event.target instanceof HTMLInputElement) return;
 
   const entry = getEntryFromTarget(event.target);
-  const entryElement =
-    event.target instanceof Element
-      ? event.target.closest("li[data-entry-id], .search-result[data-entry-id]")
-      : null;
   if (
     entry &&
-    entryElement &&
-    entryElement.matches("li[data-entry-id]") &&
+    entry.entryElement.matches("li[data-entry-id]") &&
     (event.key === "Enter" || event.key === " ")
   ) {
     event.preventDefault();
-    showTooltip(entry.item, entryElement);
+    showTooltip(entry.item, entry.entryElement);
   }
 });
