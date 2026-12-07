@@ -222,7 +222,6 @@ const entryByKey = new Map(
 
 let selectedDomainId = getStoredDomain();
 let doneSet = loadProgress();
-let tooltipRect = null;
 let tooltipFrame = null;
 let pendingTooltipPosition = null;
 let tooltipInteractionMode = "keyboard";
@@ -453,7 +452,7 @@ function moveTooltip(clientX, clientY) {
     )
       return;
 
-    tooltipRect = elements.tooltip.getBoundingClientRect();
+    const tooltipRect = elements.tooltip.getBoundingClientRect();
 
     const { clientX: xPointer, clientY: yPointer } = pendingTooltipPosition;
     pendingTooltipPosition = null;
@@ -492,7 +491,6 @@ function hideTooltip() {
   pendingTooltipPosition = null;
   elements.tooltip.classList.remove("visible");
   elements.tooltip.setAttribute("aria-hidden", "true");
-  tooltipRect = null;
   elements.tooltip.style.transform = "translate3d(0, 0, 0)";
 }
 
@@ -507,7 +505,6 @@ function createItem(domain, item) {
   const key = getEntryKey(domain.id, item);
   const li = document.createElement("li");
   li.className = doneSet.has(key) ? "done" : "";
-  li.tabIndex = 0;
   li.dataset.entryId = key;
 
   const label = document.createElement("label");
@@ -624,6 +621,14 @@ function renderGlobalSearch(queryText) {
     const navigateToEntry = () => {
       selectDomain(domain.id);
       elements.search.value = "";
+
+      const entryKey = getEntryKey(domain.id, item);
+      window.requestAnimationFrame(() => {
+        const entryElement = elements.app.querySelector(
+          `li[data-entry-id="${CSS.escape(entryKey)}"] input[type="checkbox"]`,
+        );
+        entryElement?.focus();
+      });
     };
 
     card.addEventListener("click", navigateToEntry);
