@@ -218,6 +218,7 @@ let doneSet = loadProgress();
 let tooltipRect = null;
 let tooltipFrame = null;
 let pendingTooltipPosition = null;
+let tooltipInteractionMode = "keyboard";
 let lastProgressSerialized = JSON.stringify([...doneSet]);
 
 function getEntryKey(domainId, item) {
@@ -608,7 +609,10 @@ function renderGlobalSearch(queryText) {
     card.tabIndex = 0;
     card.dataset.entryId = getEntryKey(domain.id, item);
     card.setAttribute("role", "button");
-    card.setAttribute("aria-label", `Pokaż pojęcie ${item.name} w domenie ${domain.label}`);
+    card.setAttribute(
+      "aria-label",
+      `Pokaż pojęcie ${item.name} w domenie ${domain.label}`,
+    );
 
     const navigateToEntry = () => {
       selectDomain(domain.id);
@@ -694,7 +698,12 @@ function getEntryFromTarget(target) {
   );
 }
 
+elements.app.addEventListener("pointerdown", (event) => {
+  tooltipInteractionMode = event.pointerType === "touch" ? "touch" : "mouse";
+});
+
 elements.app.addEventListener("mouseover", (event) => {
+  tooltipInteractionMode = "mouse";
   const entry = getEntryFromTarget(event.target);
   const entryElement =
     event.target instanceof Element
@@ -704,6 +713,7 @@ elements.app.addEventListener("mouseover", (event) => {
 });
 
 elements.app.addEventListener("mousemove", (event) => {
+  tooltipInteractionMode = "mouse";
   if (
     !elements.tooltip?.classList.contains("visible") ||
     !getEntryFromTarget(event.target)
@@ -734,6 +744,8 @@ elements.app.addEventListener("mouseout", (event) => {
 });
 
 elements.app.addEventListener("focusin", (event) => {
+  if (tooltipInteractionMode === "mouse") return;
+
   const entry = getEntryFromTarget(event.target);
   const entryElement =
     event.target instanceof Element
@@ -743,6 +755,8 @@ elements.app.addEventListener("focusin", (event) => {
 });
 
 elements.app.addEventListener("focusout", (event) => {
+  if (tooltipInteractionMode === "mouse") return;
+
   if (!(event.relatedTarget instanceof Element)) {
     hideTooltip();
     return;
@@ -758,6 +772,8 @@ elements.app.addEventListener("focusout", (event) => {
 });
 
 elements.app.addEventListener("click", (event) => {
+  tooltipInteractionMode = event.pointerType === "touch" ? "touch" : "mouse";
+
   const entry = getEntryFromTarget(event.target);
   const entryElement =
     event.target instanceof Element
@@ -766,14 +782,16 @@ elements.app.addEventListener("click", (event) => {
   if (!entry || !entryElement) return;
 
   if (
+    tooltipInteractionMode !== "mouse" &&
     entryElement.matches("li[data-entry-id]") &&
     event.target !== entryElement.querySelector("input[type='checkbox']")
   ) {
-    showTooltip(entry.item, entryElement, event);
+    showTooltip(entry.item, entryElement, event.pointerType ? event : undefined);
   }
 });
 
 elements.app.addEventListener("keydown", (event) => {
+  tooltipInteractionMode = "keyboard";
   if (event.target instanceof HTMLInputElement) return;
 
   const entry = getEntryFromTarget(event.target);
