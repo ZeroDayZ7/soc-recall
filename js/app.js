@@ -225,9 +225,6 @@ let doneSet = loadProgress();
 let tooltipFrame = null;
 let pendingTooltipPosition = null;
 let tooltipInteractionMode = "keyboard";
-let isScrolling = false;
-let scrollEndTimer = null;
-const SCROLL_IDLE_DELAY = 120;
 let lastProgressSerialized = JSON.stringify([...doneSet]);
 
 function getEntryKey(domainId, item) {
@@ -738,22 +735,7 @@ function getEntryFromTarget(target) {
   return entry ? { ...entry, entryElement } : null;
 }
 
-window.addEventListener(
-  "scroll",
-  () => {
-    hideTooltip();
-    isScrolling = true;
-
-    if (scrollEndTimer !== null) {
-      window.clearTimeout(scrollEndTimer);
-    }
-    scrollEndTimer = window.setTimeout(() => {
-      isScrolling = false;
-      scrollEndTimer = null;
-    }, SCROLL_IDLE_DELAY);
-  },
-  { passive: true },
-);
+window.addEventListener("scroll", hideTooltip, { passive: true });
 window.addEventListener("resize", hideTooltip);
 
 selectDomain(selectedDomainId);
@@ -763,16 +745,12 @@ elements.app.addEventListener("pointerdown", (event) => {
 });
 
 elements.app.addEventListener("mouseover", (event) => {
-  if (isScrolling) return;
-
   tooltipInteractionMode = "mouse";
   const entry = getEntryFromTarget(event.target);
   if (entry) showTooltip(entry.item, entry.entryElement, event);
 });
 
 elements.app.addEventListener("mousemove", (event) => {
-  if (isScrolling) return;
-
   tooltipInteractionMode = "mouse";
   if (
     !elements.tooltip?.classList.contains("visible") ||
