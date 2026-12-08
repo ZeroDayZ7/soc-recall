@@ -19,28 +19,28 @@ export const SECURITY_DATA = [
       {
         id: "non-repudiation",
         name: "Non-repudiation",
-        desc: "Niezaprzeczalność – brak możliwości wyparcia się wykonania operacji lub wysłania wiadomości.",
+        desc: "Niezaprzeczalność - brak możliwości wyparcia się wykonania operacji lub wysłania wiadomości.",
         example:
           "Podpis cyfrowy kluczem prywatnym pod dokumentem lub commitem Git.",
       },
       {
         id: "least-privilege",
         name: "Least Privilege",
-        desc: "Zasada najmniejszych uprawnień – użytkownik lub proces otrzymuje absolutne minimum dostępu wymagane do pracy.",
+        desc: "Zasada najmniejszych uprawnień - użytkownik lub proces otrzymuje absolutne minimum dostępu wymagane do pracy.",
         example:
           "Kontener działa jako non-root, a konto aplikacji ma tylko SELECT/INSERT na konkretnych tabelach.",
       },
       {
         id: "defense-in-depth",
         name: "Defense in Depth",
-        desc: "Obrona warstwowa – wiele niezależnych barier ochronnych; ominięcie jednej nie daje pełnego dostępu do systemu.",
+        desc: "Obrona warstwowa - wiele niezależnych barier ochronnych; ominięcie jednej nie daje pełnego dostępu do systemu.",
         example:
           "WAF + mTLS + segmentacja sieci + RBAC + szyfrowanie bazy danych.",
       },
       {
         id: "zero-trust",
         name: "Zero Trust",
-        desc: "Nigdy nie ufaj, zawsze weryfikuj – brak domyślnego zaufania wynikającego z lokalizacji w sieci wewnętrznej.",
+        desc: "Nigdy nie ufaj, zawsze weryfikuj - brak domyślnego zaufania wynikającego z lokalizacji w sieci wewnętrznej.",
         example:
           "Każdy request między mikroserwisami wymaga uwierzytelnienia mTLS i ważnego tokena.",
       },
@@ -61,7 +61,7 @@ export const SECURITY_DATA = [
       {
         id: "attack-surface",
         name: "Attack Surface",
-        desc: "Powierzchnia ataku – suma wszystkich punktów wejścia (porty, endpointy API, formularze, zależności).",
+        desc: "Powierzchnia ataku - suma wszystkich punktów wejścia (porty, endpointy API, formularze, zależności).",
         example:
           "Wyłączenie zbędnych usług i zamknięcie nieużywanych portów zmniejsza attack surface.",
       },
@@ -94,7 +94,7 @@ export const SECURITY_DATA = [
       {
         id: "a01-broken-access-control",
         name: "A01 Broken Access Control",
-        desc: "Brak egzekwowania uprawnień – użytkownik może podejrzeć lub zmodyfikować cudze zasoby albo funkcje admina.",
+        desc: "Brak egzekwowania uprawnień - użytkownik może podejrzeć lub zmodyfikować cudze zasoby albo funkcje admina.",
         example:
           "Zmiana ID w URL (/api/invoices/101 -> /102) zwraca fakturę innego klienta (IDOR).",
       },
@@ -156,7 +156,7 @@ export const SECURITY_DATA = [
       {
         id: "a10-ssrf",
         name: "A10 SSRF",
-        desc: "Server-Side Request Forgery – zmuszenie serwera do wykonania żądania sieciowego pod wskazany cel.",
+        desc: "Server-Side Request Forgery - zmuszenie serwera do wykonania żądania sieciowego pod wskazany cel.",
         example:
           "Podanie http://169.254.169.254/latest/meta-data/ w funkcji pobierania awatara z URL.",
       },
@@ -168,21 +168,21 @@ export const SECURITY_DATA = [
       {
         id: "l1-basic-security",
         name: "L1 Basic Security",
-        desc: "Poziom podstawowy ASVS – ochrona przed najczęstszymi, zautomatyzowanymi atakami webowymi.",
+        desc: "Poziom podstawowy ASVS - ochrona przed najczęstszymi, zautomatyzowanymi atakami webowymi.",
         example:
           "Wymagany dla większości standardowych aplikacji webowych i prostych API.",
       },
       {
         id: "l2-standard-security",
         name: "L2 Standard Security",
-        desc: "Poziom standardowy ASVS – dla aplikacji przetwarzających wrażliwe dane biznesowe lub osobowe.",
+        desc: "Poziom standardowy ASVS - dla aplikacji przetwarzających wrażliwe dane biznesowe lub osobowe.",
         example:
           "Systemy B2B, e-commerce, panele administracyjne z zaawansowaną kontrolą sesji i kryptografią.",
       },
       {
         id: "l3-advanced-critical-security",
         name: "L3 Advanced / Critical Security",
-        desc: "Poziom krytyczny ASVS – najwyższy rygor dla systemów o krytycznym znaczeniu i wysokim ryzyku ataku.",
+        desc: "Poziom krytyczny ASVS - najwyższy rygor dla systemów o krytycznym znaczeniu i wysokim ryzyku ataku.",
         example:
           "Bankowość, infrastruktura krytyczna, systemy medyczne, wojskowe i platformy tożsamości.",
       },
@@ -194,14 +194,14 @@ export const SECURITY_DATA = [
       {
         id: "xss-stored-reflected-dom",
         name: "XSS (Stored, Reflected, DOM)",
-        desc: "Cross-Site Scripting – wstrzyknięcie złośliwego JavaScriptu wykonywanego w przeglądarce ofiary.",
+        desc: "Cross-Site Scripting - wstrzyknięcie złośliwego JavaScriptu wykonywanego w przeglądarce ofiary.",
         example:
           "Stored: zapis w bazie (np. komentarz); Reflected: w parametrze URL; DOM: manipulacja DOM po stronie klienta.",
       },
       {
         id: "csrf",
         name: "CSRF",
-        desc: "Cross-Site Request Forgery – zmuszenie zalogowanej przeglądarki ofiary do wysłania niechcianego żądania.",
+        desc: "Cross-Site Request Forgery - zmuszenie zalogowanej przeglądarki ofiary do wysłania niechcianego żądania.",
         example:
           "Ukryty formularz na obcej stronie zmienia hasło lub przelewa środki dzięki ciasteczku sesji.",
       },
@@ -222,21 +222,21 @@ export const SECURITY_DATA = [
       {
         id: "xxe",
         name: "XXE",
-        desc: "XML External Entity – wykorzystanie parsera XML do odczytu lokalnych plików serwera lub wykonania SSRF.",
+        desc: "XML External Entity - wykorzystanie parsera XML do odczytu lokalnych plików serwera lub wykonania SSRF.",
         example:
           'Definicja <!ENTITY xxe SYSTEM "file:///etc/passwd"> w przesyłanym dokumencie XML.',
       },
       {
         id: "ssrf",
         name: "SSRF",
-        desc: "Server-Side Request Forgery – wykorzystanie serwera jako proxy do skanowania sieci wewnętrznej lub chmury.",
+        desc: "Server-Side Request Forgery - wykorzystanie serwera jako proxy do skanowania sieci wewnętrznej lub chmury.",
         example:
           "Odpytywanie wewnętrznych serwisów na localhost lub metadanych instancji chmurowej.",
       },
       {
         id: "idor",
         name: "IDOR",
-        desc: "Insecure Direct Object Reference – bezpośredni dostęp do obiektu po ID bez sprawdzenia właściciela.",
+        desc: "Insecure Direct Object Reference - bezpośredni dostęp do obiektu po ID bez sprawdzenia właściciela.",
         example:
           "GET /api/users/42/profile zwraca dane innego użytkownika po zmianie numeru 42.",
       },
@@ -277,7 +277,7 @@ export const SECURITY_DATA = [
       {
         id: "template-injection",
         name: "Template Injection",
-        desc: "SSTI (Server-Side Template Injection) – wstrzyknięcie składni silnika szablonów po stronie serwera.",
+        desc: "SSTI (Server-Side Template Injection) - wstrzyknięcie składni silnika szablonów po stronie serwera.",
         example:
           "Wpisanie {{7*7}} w polu nazwy użytkownika zwraca 49 (Jinja2, Twig, Freemarker).",
       },
@@ -303,28 +303,28 @@ export const SECURITY_DATA = [
       {
         id: "code-review-sast",
         name: "Code Review (SAST)",
-        desc: "Static Application Security Testing – analiza statyczna kodu źródłowego bez jego uruchamiania.",
+        desc: "Static Application Security Testing - analiza statyczna kodu źródłowego bez jego uruchamiania.",
         example:
           "Semgrep, SonarQube lub CodeQL wykrywający niezabezpieczone zapytania SQL w PR.",
       },
       {
         id: "dast",
         name: "DAST",
-        desc: "Dynamic Application Security Testing – testowanie działającej aplikacji od zewnątrz (black-box).",
+        desc: "Dynamic Application Security Testing - testowanie działającej aplikacji od zewnątrz (black-box).",
         example:
           "OWASP ZAP lub Nuclei skanujące uruchomione środowisko staging pod kątem XSS i nagłówków.",
       },
       {
         id: "iast",
         name: "IAST",
-        desc: "Interactive Application Security Testing – analiza z wnętrza działającej aplikacji za pomocą agenta.",
+        desc: "Interactive Application Security Testing - analiza z wnętrza działającej aplikacji za pomocą agenta.",
         example:
           "Agent w runtime śledzi przepływ danych podczas testów automatycznych i wskazuje dokładną linię kodu.",
       },
       {
         id: "rasp",
         name: "RASP",
-        desc: "Runtime Application Self-Protection – ochrona wbudowana w runtime aplikacji blokująca ataki w czasie rzeczywistym.",
+        desc: "Runtime Application Self-Protection - ochrona wbudowana w runtime aplikacji blokująca ataki w czasie rzeczywistym.",
         example:
           "Moduł w aplikacji wykrywa próbę SQLi w locie i przerywa wykonanie zapytania.",
       },
@@ -372,7 +372,7 @@ export const SECURITY_DATA = [
       {
         id: "error-handling",
         name: "Error Handling",
-        desc: "Bezpieczna obsługa błędów – zwracanie ogólnych komunikatów użytkownikowi, a szczegółów tylko do logów.",
+        desc: "Bezpieczna obsługa błędów - zwracanie ogólnych komunikatów użytkownikowi, a szczegółów tylko do logów.",
         example:
           "Zwrócenie HTTP 500 z UUID błędu zamiast pełnego stack trace z nazwami tabel i ścieżkami.",
       },
@@ -405,21 +405,21 @@ export const SECURITY_DATA = [
       {
         id: "mfa",
         name: "MFA",
-        desc: "Multi-Factor Authentication – uwierzytelnianie wieloskładnikowe łączące min. 2 kategorie (wiedza, posiadanie, cecha).",
+        desc: "Multi-Factor Authentication - uwierzytelnianie wieloskładnikowe łączące min. 2 kategorie (wiedza, posiadanie, cecha).",
         example:
           "Hasło (coś, co wiesz) + aplikacja TOTP lub klucz YubiKey (coś, co masz).",
       },
       {
         id: "sso",
         name: "SSO",
-        desc: "Single Sign-On – jedno logowanie daje dostęp do wielu powiązanych aplikacji bez ponownego wpisywania hasła.",
+        desc: "Single Sign-On - jedno logowanie daje dostęp do wielu powiązanych aplikacji bez ponownego wpisywania hasła.",
         example:
           "Keycloak, Okta lub Entra ID logujące użytkownika do poczty, panelu i wiki.",
       },
       {
         id: "oauth-2-0",
         name: "OAuth 2.0",
-        desc: "Standard delegowania autoryzacji – pozwala aplikacji uzyskać ograniczony dostęp do zasobów bez podawania hasła.",
+        desc: "Standard delegowania autoryzacji - pozwala aplikacji uzyskać ograniczony dostęp do zasobów bez podawania hasła.",
         example:
           "Access token z zakresem (scope) read:profile wydany przez serwer autoryzacji.",
       },
@@ -433,21 +433,21 @@ export const SECURITY_DATA = [
       {
         id: "saml",
         name: "SAML",
-        desc: "Security Assertion Markup Language – oparty na XML standard wymiany danych uwierzytelniania i autoryzacji (częsty w enterprise).",
+        desc: "Security Assertion Markup Language - oparty na XML standard wymiany danych uwierzytelniania i autoryzacji (częsty w enterprise).",
         example:
           "Korporacyjny IdP wysyła podpisane potwierdzenie tożsamości (SAML Assertion) do aplikacji SaaS.",
       },
       {
         id: "rbac",
         name: "RBAC",
-        desc: "Role-Based Access Control – nadawanie uprawnień poprzez przypisywanie użytkowników do zdefiniowanych ról.",
+        desc: "Role-Based Access Control - nadawanie uprawnień poprzez przypisywanie użytkowników do zdefiniowanych ról.",
         example:
-          "Role: Admin, Operator, Viewer – każda ma przypisany stały zestaw uprawnień.",
+          "Role: Admin, Operator, Viewer - każda ma przypisany stały zestaw uprawnień.",
       },
       {
         id: "abac",
         name: "ABAC",
-        desc: "Attribute-Based Access Control – dynamiczna autoryzacja na podstawie atrybutów użytkownika, zasobu i kontekstu.",
+        desc: "Attribute-Based Access Control - dynamiczna autoryzacja na podstawie atrybutów użytkownika, zasobu i kontekstu.",
         example:
           "Dostęp przyznany tylko gdy user.dept == doc.dept AND czas_pracy == true AND ip == firmowe.",
       },
@@ -473,16 +473,16 @@ export const SECURITY_DATA = [
       {
         id: "symmetric-encryption",
         name: "Symmetric Encryption",
-        desc: "Szyfrowanie symetryczne – ten sam klucz służy do szyfrowania i deszyfrowania danych (bardzo szybkie).",
+        desc: "Szyfrowanie symetryczne - ten sam klucz służy do szyfrowania i deszyfrowania danych (bardzo szybkie).",
         example:
           "AES-256-GCM, ChaCha20-Poly1305 do szyfrowania dysków, baz i ruchu po uzgodnieniu klucza.",
       },
       {
         id: "asymmetric-encryption",
         name: "Asymmetric Encryption",
-        desc: "Szyfrowanie asymetryczne – para kluczy: publiczny (do szyfrowania/weryfikacji) i prywatny (do deszyfrowania/podpisu).",
+        desc: "Szyfrowanie asymetryczne - para kluczy: publiczny (do szyfrowania/weryfikacji) i prywatny (do deszyfrowania/podpisu).",
         example:
-          "RSA, Ed25519, ECDSA – wymiana kluczy, podpisy cyfrowe i certyfikaty.",
+          "RSA, Ed25519, ECDSA - wymiana kluczy, podpisy cyfrowe i certyfikaty.",
       },
       {
         id: "hash-functions",
@@ -501,7 +501,7 @@ export const SECURITY_DATA = [
       {
         id: "pki",
         name: "PKI",
-        desc: "Public Key Infrastructure – cała infrastruktura (CA, certyfikaty, CRL/OCSP) do zarządzania kluczami publicznymi i zaufaniem.",
+        desc: "Public Key Infrastructure - cała infrastruktura (CA, certyfikaty, CRL/OCSP) do zarządzania kluczami publicznymi i zaufaniem.",
         example:
           "Wewnętrzne Root CA podpisujące Intermediate CA, które wystawia certyfikaty dla usług.",
       },
@@ -529,7 +529,7 @@ export const SECURITY_DATA = [
       {
         id: "hmac",
         name: "HMAC",
-        desc: "Hash-based Message Authentication Code – kod uwierzytelniający wiadomość łączący funkcję skrótu z tajnym kluczem.",
+        desc: "Hash-based Message Authentication Code - kod uwierzytelniający wiadomość łączący funkcję skrótu z tajnym kluczem.",
         example:
           "Weryfikacja podpisu webhooków (np. GitHub/Stripe) nagłówkiem X-Hub-Signature-256.",
       },
@@ -576,14 +576,14 @@ export const SECURITY_DATA = [
       {
         id: "vpn",
         name: "VPN",
-        desc: "Virtual Private Network – szyfrowany tunel łączący zdalnego użytkownika lub oddział z siecią prywatną.",
+        desc: "Virtual Private Network - szyfrowany tunel łączący zdalnego użytkownika lub oddział z siecią prywatną.",
         example:
           "WireGuard lub Tailscale tworzący bezpieczną sieć mesh między serwerami i laptopem.",
       },
       {
         id: "nat",
         name: "NAT",
-        desc: "Network Address Translation – tłumaczenie adresów prywatnych sieci lokalnej na publiczny adres IP (nie jest to mechanizm bezpieczeństwa sam w sobie).",
+        desc: "Network Address Translation - tłumaczenie adresów prywatnych sieci lokalnej na publiczny adres IP (nie jest to mechanizm bezpieczeństwa sam w sobie).",
         example:
           "Router mapuje ruch z podsieci 192.168.1.0/24 na jeden zewnętrzny adres WAN.",
       },
@@ -632,7 +632,7 @@ export const SECURITY_DATA = [
       {
         id: "mitm",
         name: "MITM",
-        desc: "Man-in-the-Middle – przechwytywanie i ewentualna modyfikacja komunikacji między dwiema stronami bez ich wiedzy.",
+        desc: "Man-in-the-Middle - przechwytywanie i ewentualna modyfikacja komunikacji między dwiema stronami bez ich wiedzy.",
         example:
           "Podsłuch w niezabezpieczonym publicznym Wi-Fi bez HSTS/TLS lub z fałszywym certyfikatem.",
       },
@@ -707,21 +707,21 @@ export const SECURITY_DATA = [
       {
         id: "cspm",
         name: "CSPM",
-        desc: "Cloud Security Posture Management – ciągłe skanowanie konfiguracji chmury pod kątem błędów i zgodności z benchmarkami.",
+        desc: "Cloud Security Posture Management - ciągłe skanowanie konfiguracji chmury pod kątem błędów i zgodności z benchmarkami.",
         example:
           "Narzędzie automatycznie wykrywa nieszyfrowany wolumen lub zbyt szeroką politykę IAM (np. CIS Benchmark).",
       },
       {
         id: "cwpp",
         name: "CWPP",
-        desc: "Cloud Workload Protection Platform – ochrona samych obciążeń (maszyn wirtualnych, kontenerów, serverless) w trakcie działania.",
+        desc: "Cloud Workload Protection Platform - ochrona samych obciążeń (maszyn wirtualnych, kontenerów, serverless) w trakcie działania.",
         example:
           "Wykrywanie anomalii procesów, złośliwego kodu i exploitów wewnątrz działających kontenerów.",
       },
       {
         id: "ciem",
         name: "CIEM",
-        desc: "Cloud Infrastructure Entitlement Management – analiza i redukcja nadmiarowych uprawnień tożsamości i usług w chmurze.",
+        desc: "Cloud Infrastructure Entitlement Management - analiza i redukcja nadmiarowych uprawnień tożsamości i usług w chmurze.",
         example:
           "Wykrycie roli serwisowej, która ma uprawnienia Admin, a od 90 dni używa tylko odczytu z jednego bucketa.",
       },
@@ -780,21 +780,21 @@ export const SECURITY_DATA = [
       {
         id: "soc-level-1-monitoring",
         name: "SOC Level 1 (Monitoring)",
-        desc: "Pierwsza linia SOC – bieżący monitoring alertów, wstępna segregacja (triage) i eskalacja.",
+        desc: "Pierwsza linia SOC - bieżący monitoring alertów, wstępna segregacja (triage) i eskalacja.",
         example:
           "Oddzielenie fałszywych alarmów od realnych incydentów i przekazanie ich do L2.",
       },
       {
         id: "soc-level-2-investigation",
         name: "SOC Level 2 (Investigation)",
-        desc: "Druga linia SOC – pogłębiona analiza incydentów, korelacja śladów i koordynacja powstrzymania.",
+        desc: "Druga linia SOC - pogłębiona analiza incydentów, korelacja śladów i koordynacja powstrzymania.",
         example:
           "Odtworzenie osi czasu zdarzeń na hostach i kontach objętych alertem.",
       },
       {
         id: "soc-level-3-threat-hunting",
         name: "SOC Level 3 (Threat Hunting)",
-        desc: "Trzecia linia SOC – proaktywne szukanie ukrytych zagrożeń bez czekania na gotowy alert.",
+        desc: "Trzecia linia SOC - proaktywne szukanie ukrytych zagrożeń bez czekania na gotowy alert.",
         example:
           "Weryfikacja hipotez pod kątem nietypowych połączeń wychodzących lub aktywności procesów.",
       },
@@ -888,21 +888,21 @@ export const SECURITY_DATA = [
       {
         id: "lessons-learned",
         name: "Lessons Learned",
-        desc: "Podsumowanie po incydencie – co zadziałało, co zawiodło i jakie poprawki wdrożyć na przyszłość.",
+        desc: "Podsumowanie po incydencie - co zadziałało, co zawiodło i jakie poprawki wdrożyć na przyszłość.",
         example:
           "Aktualizacja reguł detekcji, procedur i architektury po zamknięciu sprawy.",
       },
       {
         id: "forensics",
         name: "Forensics",
-        desc: "Cyfrowa kryminalistyka – zabezpieczanie i analiza śladów na dyskach, pamięci, logach i sieci.",
+        desc: "Cyfrowa kryminalistyka - zabezpieczanie i analiza śladów na dyskach, pamięci, logach i sieci.",
         example:
           "Analiza artefaktów systemowych i logów w celu odtworzenia przebiegu zdarzeń.",
       },
       {
         id: "chain-of-custody",
         name: "Chain of Custody",
-        desc: "Łańcuch dowodowy – udokumentowana historia, kto, kiedy i jak zbierał oraz przechowywał dowody.",
+        desc: "Łańcuch dowodowy - udokumentowana historia, kto, kiedy i jak zbierał oraz przechowywał dowody.",
         example:
           "Sumy kontrolne, znaczniki czasu i dziennik przekazywania nośników lub obrazów dysków.",
       },
@@ -914,14 +914,14 @@ export const SECURITY_DATA = [
       {
         id: "threat-actors",
         name: "Threat Actors",
-        desc: "Podmioty stojące za atakami – od pojedynczych osób po grupy finansowe, hakerskie czy państwowe.",
+        desc: "Podmioty stojące za atakami - od pojedynczych osób po grupy finansowe, hakerskie czy państwowe.",
         example:
           "Grupy nastawione na wymuszenia, kradzież danych lub zakłócanie działania usług.",
       },
       {
         id: "apt",
         name: "APT",
-        desc: "Advanced Persistent Threat – zaawansowane, długotrwałe i skoordynowane kampanie często o dużym zapleczu.",
+        desc: "Advanced Persistent Threat - zaawansowane, długotrwałe i skoordynowane kampanie często o dużym zapleczu.",
         example:
           "Długofalowa obecność w sieci ofiary i stopniowe pozyskiwanie celów.",
       },
@@ -942,7 +942,7 @@ export const SECURITY_DATA = [
       {
         id: "ttps",
         name: "TTPs",
-        desc: "Tactics, Techniques and Procedures – ogólny cel ataku, sposób jego realizacji oraz konkretne kroki.",
+        desc: "Tactics, Techniques and Procedures - ogólny cel ataku, sposób jego realizacji oraz konkretne kroki.",
         example:
           "Charakterystyczny schemat działania grupy pozwalający odróżnić ją od innych.",
       },
@@ -989,7 +989,7 @@ export const SECURITY_DATA = [
       {
         id: "reconnaissance",
         name: "Reconnaissance",
-        desc: "Zbieranie informacji o celu – publicznie dostępnych danych, domen, infrastruktury i powiązań.",
+        desc: "Zbieranie informacji o celu - publicznie dostępnych danych, domen, infrastruktury i powiązań.",
         example:
           "Inwentaryzacja subdomen, rekordów DNS i publicznych śladów organizacji.",
       },
@@ -1017,14 +1017,14 @@ export const SECURITY_DATA = [
       {
         id: "post-exploitation",
         name: "Post-Exploitation",
-        desc: "Działania po uzyskaniu wstępnego dostępu – ocena wartości hosta, uprawnień i dalszych możliwości.",
+        desc: "Działania po uzyskaniu wstępnego dostępu - ocena wartości hosta, uprawnień i dalszych możliwości.",
         example:
           "Sprawdzenie kontekstu uruchomienia procesu, dostępu do sieci i lokalnych zasobów.",
       },
       {
         id: "privilege-escalation",
         name: "Privilege Escalation",
-        desc: "Podniesienie poziomu uprawnień – lokalnie na hoście lub w ramach całej domeny/systemu.",
+        desc: "Podniesienie poziomu uprawnień - lokalnie na hoście lub w ramach całej domeny/systemu.",
         example:
           "Przejście ze zwykłego konta użytkownika na uprawnienia administracyjne lub root.",
       },
@@ -1038,7 +1038,7 @@ export const SECURITY_DATA = [
       {
         id: "lateral-movement",
         name: "Lateral Movement",
-        desc: "Ruch boczny – przemieszczanie się po sieci między kolejnymi hostami i zasobami.",
+        desc: "Ruch boczny - przemieszczanie się po sieci między kolejnymi hostami i zasobami.",
         example:
           "Przejście z jednego serwera lub stacji roboczej na kolejny zasób w sieci wewnętrznej.",
       },
@@ -1064,7 +1064,7 @@ export const SECURITY_DATA = [
       {
         id: "blue-team",
         name: "Blue Team",
-        desc: "Zespół defensywny – odpowiada za ochronę systemów, detekcję zagrożeń, monitoring i reakcję.",
+        desc: "Zespół defensywny - odpowiada za ochronę systemów, detekcję zagrożeń, monitoring i reakcję.",
         example:
           "Konfiguracja zabezpieczeń, analiza alertów i usuwanie skutków incydentów.",
       },
@@ -1078,7 +1078,7 @@ export const SECURITY_DATA = [
       {
         id: "hardening",
         name: "Hardening",
-        desc: "Utwardzanie systemów i usług – usuwanie zbędnych funkcji, kont i domyślnych ustawień.",
+        desc: "Utwardzanie systemów i usług - usuwanie zbędnych funkcji, kont i domyślnych ustawień.",
         example:
           "Ograniczenie usług w tle, wyłączenie zbędnych portów i zaostrzenie polityk.",
       },
@@ -1113,7 +1113,7 @@ export const SECURITY_DATA = [
       {
         id: "dlp",
         name: "DLP",
-        desc: "Data Loss Prevention – kontrola i zapobieganie nieautoryzowanemu wynoszeniu lub wyciekowi wrażliwych danych.",
+        desc: "Data Loss Prevention - kontrola i zapobieganie nieautoryzowanemu wynoszeniu lub wyciekowi wrażliwych danych.",
         example:
           "Wykrycie próby wysłania poufnych danych poza dozwolone kanały.",
       },
@@ -1125,14 +1125,14 @@ export const SECURITY_DATA = [
       {
         id: "android-security",
         name: "Android Security",
-        desc: "Bezpieczeństwo platformy Android – sandbox aplikacji, uprawnienia, verified boot i izolacja procesów.",
+        desc: "Bezpieczeństwo platformy Android - sandbox aplikacji, uprawnienia, verified boot i izolacja procesów.",
         example:
           "Rozdzielenie uprawnień systemowych, podpisów aplikacji i dostępu do zasobów.",
       },
       {
         id: "ios-security",
         name: "iOS Security",
-        desc: "Bezpieczeństwo platformy iOS – sprzętowa enkrypcja, podpisany kod, piaskownica i kontrola uprawnień.",
+        desc: "Bezpieczeństwo platformy iOS - sprzętowa enkrypcja, podpisany kod, piaskownica i kontrola uprawnień.",
         example:
           "Izolacja danych aplikacji oraz kontrola dostępu do aparatu, lokalizacji czy kontaktów.",
       },
@@ -1160,7 +1160,7 @@ export const SECURITY_DATA = [
       {
         id: "api-security",
         name: "API Security",
-        desc: "Zabezpieczenie komunikacji aplikacji mobilnej z backendem – uwierzytelnianie, autoryzacja i ochrona kanału.",
+        desc: "Zabezpieczenie komunikacji aplikacji mobilnej z backendem - uwierzytelnianie, autoryzacja i ochrona kanału.",
         example:
           "Weryfikacja każdego żądania po stronie serwera oraz ochrona przed nadużyciami API.",
       },
@@ -1172,7 +1172,7 @@ export const SECURITY_DATA = [
       {
         id: "rest-security",
         name: "REST Security",
-        desc: "Zabezpieczanie endpointów REST – kontrola metod/zasobów, autoryzacja na każdym wywołaniu i bezpieczne formaty danych.",
+        desc: "Zabezpieczanie endpointów REST - kontrola metod/zasobów, autoryzacja na każdym wywołaniu i bezpieczne formaty danych.",
         example:
           "Weryfikacja uprawnień do zasobu w każdym handlerze oraz unikanie wycieku zbędnych pól w odpowiedzi.",
       },
@@ -1186,7 +1186,7 @@ export const SECURITY_DATA = [
       {
         id: "authentication-flaws",
         name: "Authentication flaws",
-        desc: "Błędy uwierzytelniania w API – słabe lub brakujące tokeny, brak weryfikacji podpisu albo zbyt długi czas życia sesji.",
+        desc: "Błędy uwierzytelniania w API - słabe lub brakujące tokeny, brak weryfikacji podpisu albo zbyt długi czas życia sesji.",
         example:
           "Przyjmowanie tokenów bez sprawdzenia odbiorcy/wydawcy lub brak rotacji po kompromitacji.",
       },
@@ -1207,7 +1207,7 @@ export const SECURITY_DATA = [
       {
         id: "api-gateway-security",
         name: "API Gateway Security",
-        desc: "Centralne egzekwowanie polityk bezpieczeństwa na wejściu do API – autoryzacja, limity, filtrowanie i logowanie.",
+        desc: "Centralne egzekwowanie polityk bezpieczeństwa na wejściu do API - autoryzacja, limity, filtrowanie i logowanie.",
         example:
           "Weryfikacja tokenów, rate limiting i blokowanie podejrzanego ruchu przed dotarciem do usług backendowych.",
       },
@@ -1219,7 +1219,7 @@ export const SECURITY_DATA = [
       {
         id: "ci-cd-security",
         name: "CI/CD Security",
-        desc: "Zabezpieczanie procesów integracji i wdrażania kodu – izolacja runnerów, uprawnienia i kontrola zmian.",
+        desc: "Zabezpieczanie procesów integracji i wdrażania kodu - izolacja runnerów, uprawnienia i kontrola zmian.",
         example:
           "Ograniczenie uprawnień pipeline'u do minimum oraz weryfikacja zatwierdzeń przed wdrożeniem.",
       },
@@ -1233,7 +1233,7 @@ export const SECURITY_DATA = [
       {
         id: "iac-security",
         name: "IaC Security",
-        desc: "Infrastructure as Code security – wykrywanie błędów konfiguracji w szablonach infrastruktury przed ich wdrożeniem.",
+        desc: "Infrastructure as Code security - wykrywanie błędów konfiguracji w szablonach infrastruktury przed ich wdrożeniem.",
         example:
           "Sprawdzanie manifestów i konfiguracji chmurowych pod kątem otwartego dostępu lub braku szyfrowania.",
       },
@@ -1254,7 +1254,7 @@ export const SECURITY_DATA = [
       {
         id: "supply-chain-attacks",
         name: "Supply Chain Attacks",
-        desc: "Ataki na łańcuch dostaw oprogramowania – kompromitacja zależności, paczek, narzędzi lub źródeł kodu.",
+        desc: "Ataki na łańcuch dostaw oprogramowania - kompromitacja zależności, paczek, narzędzi lub źródeł kodu.",
         example:
           "Wprowadzenie złośliwego kodu w zewnętrznej bibliotece lub przejęcie konta autora pakietu.",
       },
@@ -1266,14 +1266,14 @@ export const SECURITY_DATA = [
       {
         id: "linux-hardening",
         name: "Linux Hardening",
-        desc: "Utwardzanie systemów Linux – minimalizacja usług, polityki uprawnień, kontrola kont i bezpieczne parametry jądra.",
+        desc: "Utwardzanie systemów Linux - minimalizacja usług, polityki uprawnień, kontrola kont i bezpieczne parametry jądra.",
         example:
           "Wyłączenie zbędnych usług, ograniczenie dostępu administracyjnego i kontrola uprawnień plików.",
       },
       {
         id: "windows-security",
         name: "Windows Security",
-        desc: "Zabezpieczanie systemów Windows – kontrola kont, polityki bezpieczeństwa, usługi systemowe i ochrona pamięci/procesów.",
+        desc: "Zabezpieczanie systemów Windows - kontrola kont, polityki bezpieczeństwa, usługi systemowe i ochrona pamięci/procesów.",
         example:
           "Ograniczenie uprawnień lokalnych administratorów, kontrola skryptów i egzekwowanie polityk.",
       },
@@ -1301,7 +1301,7 @@ export const SECURITY_DATA = [
       {
         id: "virtualization-security",
         name: "Virtualization Security",
-        desc: "Bezpieczeństwo maszyn wirtualnych i hypervisorów – izolacja między gośćmi oraz ochrona warstwy zarządzania.",
+        desc: "Bezpieczeństwo maszyn wirtualnych i hypervisorów - izolacja między gośćmi oraz ochrona warstwy zarządzania.",
         example:
           "Separacja sieci wirtualnych, ochrona panelu hypervisora i kontrola dostępu do migawek.",
       },
@@ -1327,7 +1327,7 @@ export const SECURITY_DATA = [
       {
         id: "gdpr",
         name: "GDPR",
-        desc: "RODO – unijne rozporządzenie o ochronie danych osobowych określające zasady ich przetwarzania i prawa osób.",
+        desc: "RODO - unijne rozporządzenie o ochronie danych osobowych określające zasady ich przetwarzania i prawa osób.",
         example:
           "Podstawa prawna przetwarzania, minimalizacja danych, retencja i obsługa żądań użytkowników.",
       },
@@ -1348,7 +1348,7 @@ export const SECURITY_DATA = [
       {
         id: "risk-assessment",
         name: "Risk Assessment",
-        desc: "Ocena ryzyka – identyfikacja aktywów, zagrożeń i podatności oraz określenie poziomu ryzyka biznesowego.",
+        desc: "Ocena ryzyka - identyfikacja aktywów, zagrożeń i podatności oraz określenie poziomu ryzyka biznesowego.",
         example:
           "Ranking obszarów wymagających pilnych działań na podstawie skali skutków i szansy wystąpienia.",
       },
@@ -1456,7 +1456,7 @@ export const SECURITY_DATA = [
       {
         id: "privacy-engineering",
         name: "Privacy Engineering",
-        desc: "Wdrażanie ochrony prywatności w architekturze i danych – minimalizacja, anonimizacja i kontrola dostępu.",
+        desc: "Wdrażanie ochrony prywatności w architekturze i danych - minimalizacja, anonimizacja i kontrola dostępu.",
         example:
           "Zbieranie wyłącznie niezbędnych danych i ograniczanie ich widoczności w systemach.",
       },
@@ -1477,21 +1477,21 @@ export const SECURITY_DATA = [
       {
         id: "business-continuity",
         name: "Business Continuity",
-        desc: "Ciągłość działania – utrzymanie lub szybkie wznowienie kluczowych procesów biznesowych mimo poważnych zakłóceń.",
+        desc: "Ciągłość działania - utrzymanie lub szybkie wznowienie kluczowych procesów biznesowych mimo poważnych zakłóceń.",
         example:
           "Plany awaryjne na wypadek niedostępności systemu, dostawcy lub lokalizacji.",
       },
       {
         id: "physical-security",
         name: "Physical Security",
-        desc: "Bezpieczeństwo fizyczne – ochrona budynków, serwerowni, szaf i sprzętu przed niepowołanym dostępem lub uszkodzeniem.",
+        desc: "Bezpieczeństwo fizyczne - ochrona budynków, serwerowni, szaf i sprzętu przed niepowołanym dostępem lub uszkodzeniem.",
         example:
           "Kontrola dostępu, monitoring, zamki i zabezpieczenie nośników danych.",
       },
       {
         id: "insider-threats",
         name: "Insider Threats",
-        desc: "Zagrożenia wewnętrzne – ryzyko wynikające z działań osób mających legalny dostęp do zasobów (celowych lub nieumyślnych).",
+        desc: "Zagrożenia wewnętrzne - ryzyko wynikające z działań osób mających legalny dostęp do zasobów (celowych lub nieumyślnych).",
         example:
           "Omyłkowe udostępnienie danych lub nadużycie uprawnień przez pracownika/kontrahenta.",
       },
@@ -1504,7 +1504,7 @@ export const SECURITY_DATA = [
       {
         id: "ecc-memory-error-correcting-code",
         name: "ECC Memory (Error-Correcting Code)",
-        desc: "Pamięć z korekcją błędów – wykorzystuje dodatkowe bity kontrolne do wykrywania i korygowania błędów transmisji lub przechowywania danych. Typowa implementacja SECDED koryguje pojedynczy bit i wykrywa podwójny błąd bitowy.",
+        desc: "Pamięć z korekcją błędów - wykorzystuje dodatkowe bity kontrolne do wykrywania i korygowania błędów transmisji lub przechowywania danych. Typowa implementacja SECDED koryguje pojedynczy bit i wykrywa podwójny błąd bitowy.",
         example:
           "Serwery z pamięcią ECC automatycznie korygują pojedyncze błędy bitowe, ograniczając ryzyko uszkodzenia danych w RAM.",
       },
