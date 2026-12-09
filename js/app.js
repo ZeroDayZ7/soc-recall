@@ -1,12 +1,7 @@
 import { KNOWLEDGE_DOMAINS } from "./domain-registry.js";
 
-const LEGACY_STORAGE_KEY = "sec_matrix_done_v1";
 const STORAGE_KEY = "soc_recall_progress_v2";
-const MIGRATION_KEY = "soc_recall_progress_migrated_v2";
 const DOMAIN_STORAGE_KEY = "soc_recall_selected_domain_v1";
-const MIGRATION_COMPLETED = "completed";
-const MIGRATION_SKIPPED = "skipped";
-const MIGRATION_FAILED = "failed";
 
 const elements = {
   app: document.querySelector("#app"),
@@ -214,10 +209,7 @@ const allItems = domains.flatMap((domain) =>
 );
 
 const entryByKey = new Map(
-  allItems.map((entry) => [
-    getEntryKey(entry.domain.id, entry.item),
-    entry,
-  ]),
+  allItems.map((entry) => [getEntryKey(entry.domain.id, entry.item), entry]),
 );
 
 let selectedDomainId = getStoredDomain();
@@ -256,12 +248,6 @@ function writeStorage(key, value) {
   }
 }
 
-function markMigrationStatus(status) {
-  if (!writeStorage(MIGRATION_KEY, status)) {
-    console.warn("Nie udało się zapisać statusu migracji postępów.");
-  }
-}
-
 function getStoredDomain() {
   const result = readStorage(DOMAIN_STORAGE_KEY);
   if (result.ok && domains.some((domain) => domain.id === result.value))
@@ -270,104 +256,29 @@ function getStoredDomain() {
 }
 
 function loadProgress() {
-  const newProgress = readStorage(STORAGE_KEY);
-  if (!newProgress.ok) return new Set();
+  const progress = readStorage(STORAGE_KEY);
+  if (!progress.ok || progress.value === null) return new Set();
 
-  if (newProgress.value !== null) {
-    try {
-      const stored = JSON.parse(newProgress.value);
-      if (!Array.isArray(stored)) {
-        console.warn(
-          "Nowy format postępów ma nieobsługiwany typ danych. Użyto pustego stanu.",
-        );
-        return new Set();
-      }
-
-      const validKeys = getValidEntryKeys();
-      return new Set(
-        stored.filter((key) => typeof key === "string" && validKeys.has(key)),
-      );
-    } catch (error) {
+  try {
+    const stored = JSON.parse(progress.value);
+    if (!Array.isArray(stored)) {
       console.warn(
-        "Nowy format postępów ma niepoprawny JSON. Użyto pustego stanu.",
-        error,
+        "Format postępów ma nieobsługiwany typ danych. Użyto pustego stanu.",
       );
       return new Set();
     }
-  }
 
-  const migrationMarker = readStorage(MIGRATION_KEY);
-  if (
-    migrationMarker.ok &&
-    [MIGRATION_COMPLETED, MIGRATION_SKIPPED, MIGRATION_FAILED].includes(
-      migrationMarker.value,
-    )
-  ) {
-    return new Set();
-  }
-
-  return migrateLegacyProgress();
-}
-
-function migrateLegacyProgress() {
-  const legacyResult = readStorage(LEGACY_STORAGE_KEY);
-  if (!legacyResult.ok) return new Set();
-  if (legacyResult.value === null) {
-    markMigrationStatus(MIGRATION_SKIPPED);
-    return new Set();
-  }
-
-  let legacy;
-  try {
-    legacy = JSON.parse(legacyResult.value);
+    const validKeys = getValidEntryKeys();
+    return new Set(
+      stored.filter((key) => typeof key === "string" && validKeys.has(key)),
+    );
   } catch (error) {
     console.warn(
-      "Stare dane postępów mają niepoprawny JSON. Migracja zostanie pominięta.",
+      "Format postępów ma niepoprawny JSON. Użyto pustego stanu.",
       error,
     );
-    markMigrationStatus(MIGRATION_SKIPPED);
     return new Set();
   }
-
-  if (!Array.isArray(legacy)) {
-    console.warn(
-      "Stary format postępów jest niepoprawny. Migracja zostanie pominięta.",
-    );
-    markMigrationStatus(MIGRATION_SKIPPED);
-    return new Set();
-  }
-
-  const security = domains.find((domain) => domain.id === "security");
-  const migrated = new Set();
-
-  if (security) {
-    const entriesByName = new Map();
-    security.sections.forEach((section) => {
-      section.items.forEach((item) => {
-        if (!entriesByName.has(item.name)) entriesByName.set(item.name, []);
-        entriesByName.get(item.name).push(item);
-      });
-    });
-
-    legacy.forEach((name) => {
-      if (typeof name !== "string") return;
-      const matches = entriesByName.get(name);
-      if (matches?.length === 1) {
-        migrated.add(getEntryKey("security", matches[0]));
-      }
-    });
-  }
-
-  if (!writeStorage(STORAGE_KEY, JSON.stringify([...migrated]))) {
-    markMigrationStatus(MIGRATION_FAILED);
-    console.warn(
-      "Migracja została zatrzymana, ponieważ nie udało się zapisać nowego stanu postępów.",
-    );
-    return new Set();
-  }
-
-  markMigrationStatus(MIGRATION_COMPLETED);
-  return migrated;
 }
 
 function saveProgress() {
@@ -436,10 +347,7 @@ function calculateTooltipPosition(clientX, clientY) {
 }
 
 function applyTooltipPosition(clientX, clientY) {
-  if (
-    !elements.tooltip ||
-    !elements.tooltip.classList.contains("visible")
-  )
+  if (!elements.tooltip || !elements.tooltip.classList.contains("visible"))
     return;
 
   const position = calculateTooltipPosition(clientX, clientY);
@@ -491,10 +399,7 @@ function showTooltip(item, anchor, event) {
 }
 
 function moveTooltip(clientX, clientY) {
-  if (
-    !elements.tooltip ||
-    !elements.tooltip.classList.contains("visible")
-  )
+  if (!elements.tooltip || !elements.tooltip.classList.contains("visible"))
     return;
 
   pendingTooltipPosition = { clientX, clientY };
