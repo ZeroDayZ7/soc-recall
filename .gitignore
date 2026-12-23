@@ -1,2 +1,3 @@
 *.patch
 combined.txt
+node_modules

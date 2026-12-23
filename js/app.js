@@ -1,5 +1,6 @@
 import { KNOWLEDGE_DOMAINS } from "./domain-registry.js";
 import { DOCUMENTATION_REGISTRY } from "./documentation-registry.js";
+import { openDocumentation } from "./documentation-modal.js";
 
 const STORAGE_KEY = "soc_recall_progress_v2";
 const DOMAIN_STORAGE_KEY = "soc_recall_selected_domain_v1";
@@ -219,6 +220,8 @@ let tooltipFrame = null;
 let pendingTooltipPosition = null;
 let tooltipInteractionMode = "keyboard";
 let lastProgressSerialized = JSON.stringify([...doneSet]);
+let masonryCards = [];
+let masonryResizeFrame = null;
 
 function getEntryKey(domainId, item) {
   return `${domainId}:${item.id}`;
@@ -461,15 +464,18 @@ function createItem(domain, item) {
 
   const documentation = DOCUMENTATION_REGISTRY[key];
   if (documentation) {
-    const infoLink = document.createElement("a");
-    infoLink.className = "docs-info";
-    infoLink.href = documentation.path;
-    infoLink.target = "_blank";
-    infoLink.rel = "noopener noreferrer";
-    infoLink.setAttribute("aria-label", `Otwórz dokumentację: ${item.name} (nowa karta)`);
-    infoLink.title = "Otwórz dokumentację w nowej karcie";
-    infoLink.textContent = "ⓘ";
-    li.appendChild(infoLink);
+    const infoButton = document.createElement("button");
+    infoButton.type = "button";
+    infoButton.className = "docs-info";
+    infoButton.setAttribute("aria-label", `Otwórz dokumentację: ${item.name}`);
+    infoButton.title = "Otwórz dokumentację";
+    infoButton.textContent = "ⓘ";
+    infoButton.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      openDocumentation(documentation);
+    });
+    li.appendChild(infoButton);
   }
 
   checkbox.addEventListener("change", () => {
@@ -485,6 +491,42 @@ function createItem(domain, item) {
   });
 
   return li;
+}
+
+function getMasonryColumnCount() {
+  if (window.innerWidth > 1100) return 4;
+  if (window.innerWidth > 820) return 3;
+  if (window.innerWidth > 640) return 2;
+  return 1;
+}
+
+function arrangeMasonry(cards) {
+  masonryCards = cards;
+  elements.app.replaceChildren();
+
+  if (cards.length === 0) return;
+
+  const columnCount = getMasonryColumnCount();
+  const fragment = document.createDocumentFragment();
+  const columns = [];
+
+  for (let index = 0; index < columnCount; index += 1) {
+    const column = document.createElement("div");
+    column.className = "masonry-column";
+    column.setAttribute("role", "presentation");
+    columns.push(column);
+    fragment.appendChild(column);
+  }
+
+  elements.app.appendChild(fragment);
+
+  cards.forEach((card) => {
+    const shortestColumn = columns.reduce((shortest, column) =>
+      column.offsetHeight < shortest.offsetHeight ? column : shortest
+    );
+    shortestColumn.appendChild(card);
+    card.style.width = `${shortestColumn.clientWidth}px`;
+  });
 }
 
 function createEmptyState(query) {
@@ -509,6 +551,7 @@ function renderDomain(filter = "") {
   elements.app.replaceChildren();
   const query = filter.trim().toLowerCase();
   let resultCount = 0;
+  const cards = [];
 
   domain.sections.forEach((section) => {
     const filteredItems = section.items.filter((item) =>
@@ -527,11 +570,17 @@ function renderDomain(filter = "") {
     filteredItems.forEach((item) => list.appendChild(createItem(domain, item)));
 
     card.append(heading, list);
-    elements.app.appendChild(card);
+    cards.push(card);
   });
 
-  if (resultCount === 0)
+  elements.app.append(...cards);
+
+  if (resultCount === 0) {
+    masonryCards = [];
     elements.app.appendChild(createEmptyState(filter.trim()));
+  } else {
+    arrangeMasonry(cards);
+  }
 }
 
 function renderGlobalSearch(queryText) {
@@ -544,6 +593,7 @@ function renderGlobalSearch(queryText) {
   }
 
   let resultCount = 0;
+  const cards = [];
   allItems.forEach(({ domain, section, item }) => {
     if (!matchesSearch(item, query)) return;
     resultCount += 1;
@@ -592,11 +642,15 @@ function renderGlobalSearch(queryText) {
     });
 
     card.append(domainLabel, heading, category);
-    elements.app.appendChild(card);
+    cards.push(card);
   });
 
-  if (resultCount === 0)
+  if (resultCount === 0) {
+    masonryCards = [];
     elements.app.appendChild(createEmptyState(queryText.trim()));
+  } else {
+    arrangeMasonry(cards);
+  }
 }
 
 function renderDomainNavigation() {
@@ -656,6 +710,15 @@ function getEntryFromTarget(target) {
 
 window.addEventListener("scroll", hideTooltip, { passive: true });
 window.addEventListener("resize", hideTooltip);
+window.addEventListener("resize", () => {
+  if (masonryResizeFrame !== null) {
+    window.cancelAnimationFrame(masonryResizeFrame);
+  }
+  masonryResizeFrame = window.requestAnimationFrame(() => {
+    masonryResizeFrame = null;
+    if (masonryCards.length > 0) arrangeMasonry(masonryCards);
+  });
+});
 
 selectDomain(selectedDomainId);
 
@@ -748,4 +811,16 @@ elements.app.addEventListener("keydown", (event) => {
     event.preventDefault();
     showTooltip(entry.item, entry.entryElement);
   }
+});
+
+masonryResizeFrame = window.requestAnimationFrame(function resizeMasonry() {
+  if (masonryCards.length > 0) {
+    const columnCount = getMasonryColumnCount();
+    const cardWidth = `${Math.floor(100 / columnCount)}%`;
+    masonryCards.forEach((card) => {
+      card.style.width = cardWidth;
+    });
+    arrangeMasonry(masonryCards);
+  }
+  masonryResizeFrame = window.requestAnimationFrame(resizeMasonry);
 });

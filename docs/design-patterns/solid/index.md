@@ -24,4 +24,4 @@ Moduły wysokiego poziomu powinny zależeć od abstrakcji, a nie od konkretnych 
 
 ## Dalszy rozwój
 
-Każdą zasadę można rozbudować o osobne przykłady, antyprzykłady i przypadki użycia. Dodaj nowy dokument do folderu `content/docs/` i przypisz go przez rejestr dokumentacji.
+Każdą zasadę można rozbudować o osobne przykłady, antyprzykłady i przypadki użycia. Dodaj nowy dokument do folderu `docs/` i przypisz go przez rejestr dokumentacji.
