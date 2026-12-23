@@ -1,4 +1,5 @@
 import { KNOWLEDGE_DOMAINS } from "./domain-registry.js";
+import { DOCUMENTATION_REGISTRY } from "./documentation-registry.js";
 
 const STORAGE_KEY = "soc_recall_progress_v2";
 const DOMAIN_STORAGE_KEY = "soc_recall_selected_domain_v1";
@@ -457,6 +458,19 @@ function createItem(domain, item) {
 
   label.append(checkbox, span);
   li.appendChild(label);
+
+  const documentation = DOCUMENTATION_REGISTRY[key];
+  if (documentation) {
+    const infoLink = document.createElement("a");
+    infoLink.className = "docs-info";
+    infoLink.href = documentation.path;
+    infoLink.target = "_blank";
+    infoLink.rel = "noopener noreferrer";
+    infoLink.setAttribute("aria-label", `Otwórz dokumentację: ${item.name} (nowa karta)`);
+    infoLink.title = "Otwórz dokumentację w nowej karcie";
+    infoLink.textContent = "ⓘ";
+    li.appendChild(infoLink);
+  }
 
   checkbox.addEventListener("change", () => {
     if (checkbox.checked) {

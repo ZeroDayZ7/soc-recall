@@ -134,13 +134,17 @@ input[type="search"]:focus {
 .grid {
   max-width: 1400px;
   margin: 0 auto;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
-  gap: 14px;
+  column-count: 1;
+  column-gap: 10px;
 }
 
 .card {
-  min-width: 0;
+  display: inline-block;
+  width: 100%;
+  margin: 0 0 14px;
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  page-break-inside: avoid;
   background: var(--panel);
   border: 1px solid var(--border);
   padding: 14px;
@@ -184,7 +188,8 @@ li.done .label {
 li label {
   display: flex;
   gap: 8px;
-  width: 100%;
+  flex: 1 1 auto;
+  min-width: 0;
   cursor: help;
 }
 
@@ -199,6 +204,28 @@ input[type="checkbox"] {
   overflow-wrap: anywhere;
 }
 
+.docs-info {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: var(--accent);
+  text-decoration: none;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.docs-info:hover,
+.docs-info:focus-visible {
+  color: #ffffff;
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  outline: none;
+}
+
 .empty-state {
   grid-column: 1 / -1;
   max-width: 560px;
@@ -208,6 +235,7 @@ input[type="checkbox"] {
   color: var(--muted);
   padding: 24px;
   text-align: center;
+  column-span: all;
 }
 
 .empty-state strong {
@@ -286,6 +314,153 @@ input[type="checkbox"] {
   margin-bottom: 12px;
 }
 
+.documentation-page {
+  min-height: 100vh;
+}
+
+.documentation-shell {
+  max-width: 860px;
+  margin: 24px auto;
+  border: 1px solid var(--border);
+  background: var(--panel);
+}
+
+.documentation-header {
+  padding: 22px 28px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.documentation-header h1 {
+  margin-top: 6px;
+  font-size: 22px;
+}
+
+.documentation-section {
+  color: var(--ok);
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 14px;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.back-link:hover,
+.back-link:focus-visible {
+  text-decoration: underline;
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.doc-content,
+.doc-loading,
+.doc-error {
+  padding: 26px 28px 34px;
+}
+
+.doc-loading,
+.doc-error {
+  color: var(--muted);
+}
+
+.doc-error {
+  color: var(--danger);
+}
+
+.doc-content h1,
+.doc-content h2,
+.doc-content h3 {
+  color: #f0f6fc;
+  line-height: 1.25;
+  margin: 24px 0 10px;
+}
+
+.doc-content h1:first-child,
+.doc-content h2:first-child,
+.doc-content h3:first-child {
+  margin-top: 0;
+}
+
+.doc-content h2 {
+  color: var(--accent);
+  font-size: 18px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+}
+
+.doc-content h3 {
+  font-size: 15px;
+}
+
+.doc-content p {
+  margin: 10px 0;
+}
+
+.doc-content ul,
+.doc-content ol {
+  list-style: revert;
+  margin: 10px 0 10px 24px;
+}
+
+.doc-content li {
+  display: list-item;
+  cursor: text;
+  padding: 3px 0;
+}
+
+.doc-content li:hover,
+.doc-content li:focus-within {
+  background: transparent;
+  color: var(--text);
+}
+
+.doc-content strong {
+  color: #ffffff;
+}
+
+.doc-content code {
+  background: #080a10;
+  border: 1px solid var(--border);
+  color: #a7f3d0;
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+.doc-content pre {
+  overflow-x: auto;
+  margin: 14px 0;
+  padding: 14px;
+  background: #080a10;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 3px;
+}
+
+.doc-content pre code {
+  display: block;
+  border: 0;
+  padding: 0;
+  color: #d8e3ec;
+  white-space: pre;
+}
+
+.doc-content a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.doc-content hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 20px 0;
+}
+
 @media (max-width: 640px) {
   body {
     padding: 12px;
@@ -313,10 +488,39 @@ input[type="checkbox"] {
 
   .grid {
     gap: 10px;
+    column-count: 1;
   }
 
   #tooltip {
     max-width: calc(100vw - 16px);
+  }
+
+  .documentation-page {
+    padding: 8px;
+  }
+
+  .documentation-shell {
+    margin: 8px auto;
+  }
+
+  .documentation-header,
+  .doc-content,
+  .doc-loading,
+  .doc-error {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .grid {
+    column-count: 3;
+  }
+}
+
+@media (max-width: 820px) {
+  .grid {
+    column-count: 2;
   }
 }
 
