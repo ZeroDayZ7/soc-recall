@@ -167,6 +167,33 @@ function validateRegistry(registry) {
         if (item.example !== undefined && typeof item.example !== "string") {
           errors.push(`${location}: optional example must be a string.`);
         }
+        if (
+          item.difficulty !== undefined &&
+          !["beginner", "intermediate", "advanced"].includes(item.difficulty)
+        ) {
+          errors.push(
+            `${location}: difficulty must be beginner, intermediate or advanced.`,
+          );
+        }
+        if (item.tags !== undefined) {
+          if (!Array.isArray(item.tags)) {
+            errors.push(`${location}: optional tags must be an array.`);
+          } else {
+            const tags = new Set();
+            item.tags.forEach((tag) => {
+              if (typeof tag !== "string" || !tag.trim()) {
+                errors.push(
+                  `${location}: tags must contain non-empty strings.`,
+                );
+                return;
+              }
+              if (tags.has(tag)) {
+                errors.push(`${location}: duplicate tag "${tag}".`);
+              }
+              tags.add(tag);
+            });
+          }
+        }
         if (item.relatedIds !== undefined) {
           if (!Array.isArray(item.relatedIds)) {
             errors.push(`${location}: optional relatedIds must be an array.`);
@@ -255,8 +282,6 @@ const entryById = new Map(allItems.map((entry) => [entry.item.id, entry]));
 
 let selectedDomainId = getStoredDomain();
 let doneSet = loadProgress();
-let tooltipFrame = null;
-let pendingTooltipPosition = null;
 let tooltipInteractionMode = "keyboard";
 let lastProgressSerialized = JSON.stringify([...doneSet]);
 let masonryCards = [];
@@ -364,45 +389,43 @@ function updateStats() {
     : "0 / 0";
 }
 
-function calculateTooltipPosition(clientX, clientY) {
-  if (!elements.tooltip) return null;
+function calculateTooltipPosition(anchor) {
+  if (!elements.tooltip || !anchor) return null;
 
   const tooltipRect = elements.tooltip.getBoundingClientRect();
+  const anchorRect = anchor.getBoundingClientRect();
   const viewportPadding = 8;
-  const pointerOffset = 14;
-  let x = clientX + pointerOffset;
-  let y = clientY + pointerOffset;
-
+  const gap = 10;
+  let x = anchorRect.right + gap;
   if (x + tooltipRect.width > window.innerWidth - viewportPadding) {
-    x = clientX - tooltipRect.width - pointerOffset;
+    x = anchorRect.left - tooltipRect.width - gap;
   }
-  if (y + tooltipRect.height > window.innerHeight - viewportPadding) {
-    y = clientY - tooltipRect.height - pointerOffset;
-  }
-
+  let y = Math.max(
+    viewportPadding,
+    Math.min(
+      anchorRect.top,
+      window.innerHeight - tooltipRect.height - viewportPadding,
+    ),
+  );
   x = Math.max(
     viewportPadding,
     Math.min(x, window.innerWidth - tooltipRect.width - viewportPadding),
-  );
-  y = Math.max(
-    viewportPadding,
-    Math.min(y, window.innerHeight - tooltipRect.height - viewportPadding),
   );
 
   return { x: Math.round(x), y: Math.round(y) };
 }
 
-function applyTooltipPosition(clientX, clientY) {
+function applyTooltipPosition(anchor) {
   if (!elements.tooltip || !elements.tooltip.classList.contains("visible"))
     return;
 
-  const position = calculateTooltipPosition(clientX, clientY);
+  const position = calculateTooltipPosition(anchor);
   if (!position) return;
 
   elements.tooltip.style.transform = `translate3d(${position.x}px, ${position.y}px, 0)`;
 }
 
-function showTooltip(item, anchor, event) {
+function showTooltip(item, anchor) {
   if (!elements.tooltip) return;
 
   if (elements.tooltipTitle) elements.tooltipTitle.textContent = item.name;
@@ -443,66 +466,21 @@ function showTooltip(item, anchor, event) {
     elements.tooltipRelatedList.appendChild(listItem);
   });
 
-  if (tooltipFrame !== null) {
-    window.cancelAnimationFrame(tooltipFrame);
-    tooltipFrame = null;
-  }
-  pendingTooltipPosition = null;
-
   elements.tooltip.classList.add("visible");
   elements.tooltip.setAttribute("aria-hidden", "false");
-
-  let clientX;
-  let clientY;
-  if (event?.clientX >= 0 && event?.clientY >= 0) {
-    clientX = event.clientX;
-    clientY = event.clientY;
-  } else {
-    const rect = anchor.getBoundingClientRect();
-    clientX = rect.left + rect.width / 2;
-    clientY = rect.bottom;
-  }
-
-  applyTooltipPosition(clientX, clientY);
-}
-
-function moveTooltip(clientX, clientY) {
-  if (!elements.tooltip || !elements.tooltip.classList.contains("visible"))
-    return;
-
-  pendingTooltipPosition = { clientX, clientY };
-  if (tooltipFrame !== null) return;
-
-  tooltipFrame = window.requestAnimationFrame(() => {
-    tooltipFrame = null;
-    if (
-      !pendingTooltipPosition ||
-      !elements.tooltip ||
-      !elements.tooltip.classList.contains("visible")
-    )
-      return;
-
-    const { clientX: xPointer, clientY: yPointer } = pendingTooltipPosition;
-    pendingTooltipPosition = null;
-    applyTooltipPosition(xPointer, yPointer);
-  });
+  applyTooltipPosition(anchor);
 }
 
 function hideTooltip() {
   if (!elements.tooltip) return;
 
-  if (tooltipFrame !== null) {
-    window.cancelAnimationFrame(tooltipFrame);
-    tooltipFrame = null;
-  }
-  pendingTooltipPosition = null;
   elements.tooltip.classList.remove("visible");
   elements.tooltip.setAttribute("aria-hidden", "true");
 }
 
 function matchesSearch(item, query) {
   if (!query) return true;
-  return [item.name, item.desc, item.example].some(
+  return [item.name, item.desc, item.example, item.difficulty, ...(item.tags || [])].some(
     (value) => typeof value === "string" && value.toLowerCase().includes(query),
   );
 }
@@ -880,17 +858,7 @@ elements.app.addEventListener("pointerdown", (event) => {
 elements.app.addEventListener("mouseover", (event) => {
   tooltipInteractionMode = "mouse";
   const entry = getEntryFromTarget(event.target);
-  if (entry) showTooltip(entry.item, entry.entryElement, event);
-});
-
-elements.app.addEventListener("mousemove", (event) => {
-  tooltipInteractionMode = "mouse";
-  if (
-    !elements.tooltip?.classList.contains("visible") ||
-    !getEntryFromTarget(event.target)
-  )
-    return;
-  moveTooltip(event.clientX, event.clientY);
+  if (entry) showTooltip(entry.item, entry.entryElement);
 });
 
 elements.app.addEventListener("mouseout", (event) => {
@@ -944,11 +912,7 @@ elements.app.addEventListener("click", (event) => {
     entry.entryElement.matches("li[data-entry-id]") &&
     event.target !== entry.entryElement.querySelector("input[type='checkbox']")
   ) {
-    showTooltip(
-      entry.item,
-      entry.entryElement,
-      event.pointerType ? event : undefined,
-    );
+    showTooltip(entry.item, entry.entryElement);
   }
 });
 

@@ -27,6 +27,39 @@ test("domain registry keeps stable IDs and exposes the updated label", () => {
   assert.equal(architectureDomain?.label, "Software Architecture & Design");
 });
 
+test("new domains provide complete, valid learning metadata", () => {
+  const expectedDomains = new Map([
+    ["databases", { label: "Databases", prefix: "databases-", categoryCount: 7 }],
+    ["operating-systems", { label: "Operating Systems", prefix: "operating-systems-", categoryCount: 6 }],
+    ["devops-infrastructure", { label: "DevOps & Infrastructure", prefix: "devops-", categoryCount: 7 }],
+    ["computer-science", { label: "Computer Science & Programming", prefix: "computer-science-", categoryCount: 6 }],
+  ]);
+  const allowedDifficulty = new Set(["beginner", "intermediate", "advanced"]);
+
+  for (const [domainId, expected] of expectedDomains) {
+    const domain = KNOWLEDGE_DOMAINS.find((candidate) => candidate.id === domainId);
+    assert.ok(domain, `missing domain ${domainId}`);
+    assert.equal(domain.label, expected.label);
+    assert.equal(domain.data.length, expected.categoryCount);
+
+    for (const section of domain.data) {
+      assert.ok(section.category.trim(), `empty category in ${domainId}`);
+      assert.ok(section.items.length > 0, `empty category ${section.category}`);
+
+      for (const item of section.items) {
+        assert.ok(item.name.trim(), `empty entry name in ${domainId}`);
+        assert.ok(item.desc.trim(), `empty description for ${item.id}`);
+        assert.ok(item.example.trim(), `empty example for ${item.id}`);
+        assert.ok(item.id.startsWith(expected.prefix), `unexpected ID ${item.id}`);
+        assert.ok(allowedDifficulty.has(item.difficulty), `invalid difficulty for ${item.id}`);
+        assert.ok(Array.isArray(item.tags) && item.tags.length > 0, `missing tags for ${item.id}`);
+        assert.ok(item.tags.every((tag) => typeof tag === "string" && tag.trim()), `invalid tag for ${item.id}`);
+        assert.equal(new Set(item.tags).size, item.tags.length, `duplicate tag for ${item.id}`);
+      }
+    }
+  }
+});
+
 test("all knowledge entry IDs are globally unique", () => {
   assert.equal(entryById.size, entries.length);
   for (const { item } of entries) {
@@ -76,5 +109,24 @@ test("requested cross-domain and cross-category learning links exist", () => {
   for (const [sourceId, targetId] of relations) {
     assert.ok(entryById.get(sourceId)?.item.relatedIds?.includes(targetId));
     assert.ok(entryById.get(targetId)?.item.relatedIds?.includes(sourceId));
+  }
+});
+
+test("new domains link to relevant entries in the existing knowledge base", () => {
+  const relations = [
+    ["databases-postgresql", "databases-sql"],
+    ["databases-connection-pooling", "connection-pooling"],
+    ["databases-n-plus-one-query", "n-plus-one-query"],
+    ["operating-systems-physical-memory", "ram-random-access-memory"],
+    ["devops-reverse-proxy", "networking-proxy"],
+    ["devops-tls-termination", "tls"],
+    ["devops-distributed-tracing", "distributed-tracing"],
+    ["computer-science-cpu-instruction", "isa-instruction-set-architecture"],
+    ["computer-science-concurrency", "actor-model"],
+  ];
+
+  for (const [sourceId, targetId] of relations) {
+    assert.ok(entryById.get(sourceId)?.item.relatedIds?.includes(targetId));
+    assert.ok(entryById.has(targetId), `missing target ${targetId}`);
   }
 });
