@@ -1,6 +1,6 @@
 export const HARDWARE_DATA = [
   {
-    category: "1. Procesor (CPU) i pamięć operacyjna",
+    category: "Procesor (CPU) i pamięć operacyjna",
     items: [
       {
         id: "cpu-central-processing-unit",
@@ -96,7 +96,7 @@ export const HARDWARE_DATA = [
     ],
   },
   {
-    category: "2. Płyta główna, magistrala i I/O",
+    category: "Płyta główna, magistrala i I/O",
     items: [
       {
         id: "pci-peripheral-component-interconnect",
@@ -171,7 +171,7 @@ export const HARDWARE_DATA = [
     ],
   },
   {
-    category: "3. Pamięć masowa i interfejsy dyskowe",
+    category: "Pamięć masowa i interfejsy dyskowe",
     items: [
       {
         id: "ssd-solid-state-drive",
@@ -239,7 +239,7 @@ export const HARDWARE_DATA = [
     ],
   },
   {
-    category: "4. Grafika, wyświetlanie i zasilanie",
+    category: "Grafika, wyświetlanie i zasilanie",
     items: [
       {
         id: "vram-video-ram",

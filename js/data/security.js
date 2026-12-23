@@ -1,6 +1,6 @@
 export const SECURITY_DATA = [
   {
-    category: "1. Fundamenty Security",
+    category: "Fundamenty Security",
     items: [
       {
         id: "cia-triad-confidentiality-integrity-availability",
@@ -89,7 +89,7 @@ export const SECURITY_DATA = [
     ],
   },
   {
-    category: "2. Web Security — OWASP Top 10",
+    category: "Web Security — OWASP Top 10",
     items: [
       {
         id: "a01-broken-access-control",
@@ -163,7 +163,7 @@ export const SECURITY_DATA = [
     ],
   },
   {
-    category: "2. Web Security — OWASP ASVS (L1 / L2 / L3)",
+    category: "Web Security — OWASP ASVS (L1 / L2 / L3)",
     items: [
       {
         id: "l1-basic-security",
@@ -189,7 +189,7 @@ export const SECURITY_DATA = [
     ],
   },
   {
-    category: "2. Web Security — Typowe podatności webowe",
+    category: "Web Security — Typowe podatności webowe",
     items: [
       {
         id: "xss-stored-reflected-dom",
@@ -291,7 +291,7 @@ export const SECURITY_DATA = [
     ],
   },
   {
-    category: "3. Application Security (AppSec)",
+    category: "Application Security (AppSec)",
     items: [
       {
         id: "secure-sdlc",
@@ -386,7 +386,7 @@ export const SECURITY_DATA = [
     ],
   },
   {
-    category: "4. Identity & Access Management (IAM)",
+    category: "Identity & Access Management (IAM)",
     items: [
       {
         id: "authentication",
@@ -468,7 +468,7 @@ export const SECURITY_DATA = [
     ],
   },
   {
-    category: "5. Cryptography",
+    category: "Cryptography",
     items: [
       {
         id: "symmetric-encryption",
@@ -557,7 +557,7 @@ export const SECURITY_DATA = [
     ],
   },
   {
-    category: "6. Network Security",
+    category: "Network Security",
     items: [
       {
         id: "firewalls",
@@ -653,7 +653,7 @@ export const SECURITY_DATA = [
     ],
   },
   {
-    category: "7. Cloud Security",
+    category: "Cloud Security",
     items: [
       {
         id: "shared-responsibility-model",
@@ -728,7 +728,7 @@ export const SECURITY_DATA = [
     ],
   },
   {
-    category: "8. SIEM / SOC / Monitoring — SIEM",
+    category: "SIEM / SOC / Monitoring — SIEM",
     items: [
       {
         id: "log-collection",
@@ -775,7 +775,7 @@ export const SECURITY_DATA = [
     ],
   },
   {
-    category: "8. SIEM / SOC / Monitoring — SOC",
+    category: "SIEM / SOC / Monitoring — SOC",
     items: [
       {
         id: "soc-level-1-monitoring",
@@ -822,7 +822,7 @@ export const SECURITY_DATA = [
     ],
   },
   {
-    category: "8. SIEM / SOC / Monitoring — SOAR",
+    category: "SIEM / SOC / Monitoring — SOAR",
     items: [
       {
         id: "automation",
@@ -848,7 +848,7 @@ export const SECURITY_DATA = [
     ],
   },
   {
-    category: "9. Incident Response",
+    category: "Incident Response",
     items: [
       {
         id: "detection",
@@ -909,7 +909,7 @@ export const SECURITY_DATA = [
     ],
   },
   {
-    category: "10. Threat Intelligence & Attacks",
+    category: "Threat Intelligence & Attacks",
     items: [
       {
         id: "threat-actors",
@@ -984,7 +984,7 @@ export const SECURITY_DATA = [
     ],
   },
   {
-    category: "11. Pentesting / Offensive Security",
+    category: "Pentesting / Offensive Security",
     items: [
       {
         id: "reconnaissance",
@@ -1059,7 +1059,7 @@ export const SECURITY_DATA = [
     ],
   },
   {
-    category: "12. Defensive Security",
+    category: "Defensive Security",
     items: [
       {
         id: "blue-team",
@@ -1120,7 +1120,7 @@ export const SECURITY_DATA = [
     ],
   },
   {
-    category: "13. Mobile Security",
+    category: "Mobile Security",
     items: [
       {
         id: "android-security",
@@ -1167,7 +1167,7 @@ export const SECURITY_DATA = [
     ],
   },
   {
-    category: "14. API Security",
+    category: "API Security",
     items: [
       {
         id: "rest-security",
@@ -1214,7 +1214,7 @@ export const SECURITY_DATA = [
     ],
   },
   {
-    category: "15. DevSecOps",
+    category: "DevSecOps",
     items: [
       {
         id: "ci-cd-security",
@@ -1261,7 +1261,7 @@ export const SECURITY_DATA = [
     ],
   },
   {
-    category: "16. System / OS Security",
+    category: "System / OS Security",
     items: [
       {
         id: "linux-hardening",
@@ -1308,7 +1308,7 @@ export const SECURITY_DATA = [
     ],
   },
   {
-    category: "17. Compliance / Governance",
+    category: "Compliance / Governance",
     items: [
       {
         id: "iso-27001",
@@ -1369,7 +1369,7 @@ export const SECURITY_DATA = [
     ],
   },
   {
-    category: "18. Narzędzia (Tooling)",
+    category: "Narzędzia (Tooling)",
     items: [
       {
         id: "burp-suite",
@@ -1444,7 +1444,7 @@ export const SECURITY_DATA = [
     ],
   },
   {
-    category: "19. Inne ważne obszary",
+    category: "Inne ważne obszary",
     items: [
       {
         id: "secure-architecture",
@@ -1499,7 +1499,7 @@ export const SECURITY_DATA = [
   },
 
   {
-    category: "18. Hardware & Computer Architecture",
+    category: "Hardware & Computer Architecture",
     items: [
       {
         id: "ecc-memory-error-correcting-code",

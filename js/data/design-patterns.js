@@ -1,6 +1,6 @@
 export const DESIGN_PATTERNS_DATA = [
   {
-    category: "1. SOLID - zasady projektowania obiektowego",
+    category: "SOLID - zasady projektowania obiektowego",
     items: [
       {
         id: "solid-overview",
@@ -46,7 +46,7 @@ export const DESIGN_PATTERNS_DATA = [
     ],
   },
   {
-    category: "2. Zasady projektowania oprogramowania",
+    category: "Zasady projektowania oprogramowania",
     items: [
       {
         id: "dry",
@@ -142,7 +142,7 @@ export const DESIGN_PATTERNS_DATA = [
     ],
   },
   {
-    category: "3. GRASP - zasady przypisywania odpowiedzialności",
+    category: "GRASP - zasady przypisywania odpowiedzialności",
     items: [
       {
         id: "grasp-overview",
@@ -218,7 +218,7 @@ export const DESIGN_PATTERNS_DATA = [
   },
 
   {
-    category: "4. GoF - wzorce kreacyjne (Creational Patterns)",
+    category: "GoF - wzorce kreacyjne (Creational Patterns)",
     items: [
       {
         id: "gof-creational-overview",
@@ -265,7 +265,7 @@ export const DESIGN_PATTERNS_DATA = [
     ],
   },
   {
-    category: "5. GoF - wzorce strukturalne (Structural Patterns)",
+    category: "GoF - wzorce strukturalne (Structural Patterns)",
     items: [
       {
         id: "gof-structural-overview",
@@ -326,7 +326,7 @@ export const DESIGN_PATTERNS_DATA = [
     ],
   },
   {
-    category: "6. GoF - wzorce behawioralne (Behavioral Patterns)",
+    category: "GoF - wzorce behawioralne (Behavioral Patterns)",
     items: [
       {
         id: "gof-behavioral-overview",
@@ -416,7 +416,7 @@ export const DESIGN_PATTERNS_DATA = [
   },
 
   {
-    category: "7. Architektura warstwowa i strukturalna",
+    category: "Architektura warstwowa i strukturalna",
     items: [
       {
         id: "layered-architecture",
@@ -483,7 +483,7 @@ export const DESIGN_PATTERNS_DATA = [
     ],
   },
   {
-    category: "8. Architektury domenowe i zależności",
+    category: "Architektury domenowe i zależności",
     items: [
       {
         id: "clean-architecture",
@@ -551,7 +551,7 @@ export const DESIGN_PATTERNS_DATA = [
     ],
   },
   {
-    category: "9. Wzorce prezentacji i interfejsu użytkownika",
+    category: "Wzorce prezentacji i interfejsu użytkownika",
     items: [
       {
         id: "mvc",
@@ -605,7 +605,7 @@ export const DESIGN_PATTERNS_DATA = [
     ],
   },
   {
-    category: "10. Architektura odczytu, zapisu i historii danych",
+    category: "Architektura odczytu, zapisu i historii danych",
     items: [
       {
         id: "cqrs",
@@ -639,7 +639,7 @@ export const DESIGN_PATTERNS_DATA = [
   },
 
   {
-    category: "11. Wzorce warstwy aplikacyjnej",
+    category: "Wzorce warstwy aplikacyjnej",
     items: [
       {
         id: "service-layer",
@@ -714,7 +714,7 @@ export const DESIGN_PATTERNS_DATA = [
     ],
   },
   {
-    category: "12. Wzorce dostępu do danych",
+    category: "Wzorce dostępu do danych",
     items: [
       {
         id: "repository",
@@ -817,7 +817,7 @@ export const DESIGN_PATTERNS_DATA = [
     ],
   },
   {
-    category: "13. Wzorce walidacji i przetwarzania danych",
+    category: "Wzorce walidacji i przetwarzania danych",
     items: [
       {
         id: "input-validation",
@@ -886,7 +886,7 @@ export const DESIGN_PATTERNS_DATA = [
   },
 
   {
-    category: "14. Wzorce integracji i komunikacji",
+    category: "Wzorce integracji i komunikacji",
     items: [
       {
         id: "api-gateway",
@@ -965,14 +965,7 @@ export const DESIGN_PATTERNS_DATA = [
         example:
           "Operator płatności wysyła webhook payment.completed po zakończeniu transakcji.",
       },
-      {
-        id: "anti-corruption-layer",
-        name: "Anti-Corruption Layer",
-        desc: "Warstwa tłumacząca model i kontrakty zewnętrznego systemu na wewnętrzny język aplikacji. Chroni domenę przed przejmowaniem obcych konwencji i ograniczeń.",
-        example:
-          "Adapter integracyjny zamienia statusy z zewnętrznego ERP na wewnętrzne statusy zamówienia.",
-      },
-      {
+            {
         id: "strangler-fig",
         name: "Strangler Fig Pattern",
         desc: "Strategia stopniowego zastępowania starego systemu nowymi komponentami. Nowa funkcjonalność jest kierowana do nowych usług, podczas gdy pozostała część nadal działa w starym systemie.",
@@ -996,7 +989,7 @@ export const DESIGN_PATTERNS_DATA = [
     ],
   },
   {
-    category: "15. Wzorce transakcji rozproszonych",
+    category: "Wzorce transakcji rozproszonych",
     items: [
       {
         id: "saga-pattern",
@@ -1057,7 +1050,7 @@ export const DESIGN_PATTERNS_DATA = [
     ],
   },
   {
-    category: "16. Wzorce odporności i niezawodności",
+    category: "Wzorce odporności i niezawodności",
     items: [
       {
         id: "circuit-breaker",
@@ -1153,7 +1146,7 @@ export const DESIGN_PATTERNS_DATA = [
     ],
   },
   {
-    category: "17. Wzorce bezpieczeństwa komunikacji",
+    category: "Wzorce bezpieczeństwa komunikacji",
     items: [
       {
         id: "zero-trust",
@@ -1200,7 +1193,7 @@ export const DESIGN_PATTERNS_DATA = [
     ],
   },
   {
-    category: "18. Wzorce współbieżności i przetwarzania",
+    category: "Wzorce współbieżności i przetwarzania",
     items: [
       {
         id: "producer-consumer",
@@ -1296,7 +1289,7 @@ export const DESIGN_PATTERNS_DATA = [
     ],
   },
   {
-    category: "19. Wzorce programowania funkcyjnego",
+    category: "Wzorce programowania funkcyjnego",
     items: [
       {
         id: "pure-functions",
@@ -1377,7 +1370,7 @@ export const DESIGN_PATTERNS_DATA = [
     ],
   },
   {
-    category: "20. Wzorce i techniki testowania oprogramowania",
+    category: "Wzorce i techniki testowania oprogramowania",
     items: [
       {
         id: "test-double",
@@ -1473,7 +1466,7 @@ export const DESIGN_PATTERNS_DATA = [
     ],
   },
   {
-    category: "21. Wzorce wydajności i optymalizacji",
+    category: "Wzorce wydajności i optymalizacji",
     items: [
       {
         id: "cache-aside",
@@ -1503,56 +1496,21 @@ export const DESIGN_PATTERNS_DATA = [
         example:
           "System rejestruje często zmieniane statystyki w pamięci, a następnie okresowo zapisuje je do bazy danych.",
       },
-      {
-        id: "lazy-loading",
-        name: "Lazy Loading (Leniwe ładowanie)",
-        desc: "Technika opóźniająca pobieranie lub tworzenie zasobu do momentu, w którym rzeczywiście jest potrzebny. Może ograniczać niepotrzebne operacje, ale przy niekontrolowanym użyciu prowadzić do dodatkowych zapytań.",
-        example:
-          "Szczegóły zamówienia są pobierane dopiero wtedy, gdy użytkownik otworzy widok konkretnego zamówienia.",
-      },
-      {
-        id: "eager-loading",
-        name: "Eager Loading (Wczesne ładowanie)",
-        desc: "Technika pobierania wymaganych danych lub zależności z wyprzedzeniem, zanim zostaną bezpośrednio wykorzystane. Może ograniczać liczbę dodatkowych zapytań, ale powodować pobieranie niepotrzebnych danych.",
-        example:
-          "Repozytorium pobiera zamówienia razem z pozycjami w jednym zaplanowanym zapytaniu.",
-      },
-      {
+                  {
         id: "batch-processing",
         name: "Batch Processing",
         desc: "Przetwarzanie wielu elementów w grupach zamiast wykonywania osobnej operacji dla każdego elementu. Pozwala ograniczyć narzut komunikacyjny i zwiększyć przepustowość.",
         example:
           "Worker zapisuje 500 zdarzeń w jednej operacji zbiorczej zamiast wykonywać 500 oddzielnych zapisów.",
       },
-      {
-        id: "pagination",
-        name: "Pagination (Stronicowanie)",
-        desc: "Dzielenie dużego zbioru danych na mniejsze części zwracane w kolejnych żądaniach. Ogranicza zużycie pamięci, wielkość odpowiedzi i koszt przetwarzania po stronie serwera oraz klienta.",
-        example:
-          "Endpoint GET /users?page=2&limit=20 zwraca kolejną porcję użytkowników.",
-      },
-      {
-        id: "cursor-pagination",
-        name: "Cursor-Based Pagination",
-        desc: "Mechanizm stronicowania wykorzystujący wskaźnik wskazujący miejsce kontynuacji pobierania danych. Przy odpowiednim indeksowaniu zapewnia stabilniejsze i często wydajniejsze pobieranie dużych zbiorów niż paginacja oparta na numerze strony i OFFSET.",
-        example:
-          "API zwraca nextCursor, który klient przekazuje w kolejnym żądaniu, aby pobrać następne rekordy.",
-      },
-      {
+                  {
         id: "connection-pooling",
         name: "Connection Pooling",
         desc: "Ponowne wykorzystywanie wcześniej utworzonych połączeń do zewnętrznych zasobów, takich jak bazy danych. Ogranicza koszt zestawiania połączeń i pozwala kontrolować ich liczbę.",
         example:
           "Aplikacja korzysta z puli 20 połączeń PostgreSQL zamiast tworzyć nowe połączenie dla każdego żądania.",
       },
-      {
-        id: "materialized-view",
-        name: "Materialized View",
-        desc: "Przechowuje wcześniej obliczony wynik zapytania lub projekcję danych, dzięki czemu kosztowne operacje odczytu nie muszą być wykonywane przy każdym żądaniu. Wymaga strategii odświeżania danych.",
-        example:
-          "Raport sprzedaży jest udostępniany z materializowanego widoku aktualizowanego cyklicznie.",
-      },
-      {
+            {
         id: "denormalization",
         name: "Denormalization (Denormalizacja)",
         desc: "Celowe powielanie lub łączenie danych w modelu przechowywania w celu przyspieszenia odczytów i ograniczenia liczby kosztownych operacji. Zwiększa jednak złożoność aktualizacji i utrzymywania spójności.",
@@ -1569,7 +1527,7 @@ export const DESIGN_PATTERNS_DATA = [
     ],
   },
   {
-    category: "22. Antywzorce programistyczne i architektoniczne",
+    category: "Antywzorce programistyczne i architektoniczne",
     items: [
       {
         id: "god-object",
@@ -1700,100 +1658,16 @@ export const DESIGN_PATTERNS_DATA = [
     ],
   },
   {
-    category: "23. Zasady projektowania i dobre praktyki programistyczne",
+    category: "Zasady projektowania i dobre praktyki programistyczne",
     items: [
-      {
-        id: "dry",
-        name: "DRY - Don't Repeat Yourself",
-        desc: "Zasada unikania niepotrzebnego powielania wiedzy i reguł biznesowych w systemie. Jej celem jest utrzymywanie jednej odpowiedzialnej reprezentacji danego wymagania, a nie mechaniczne usuwanie każdego podobnego fragmentu kodu.",
-        example:
-          "Reguła obliczania podatku jest zdefiniowana w jednym miejscu i wykorzystywana przez różne moduły.",
-      },
-      {
-        id: "kiss",
-        name: "KISS - Keep It Simple",
-        desc: "Zasada preferowania możliwie prostych rozwiązań, które spełniają rzeczywiste wymagania. Ogranicza zbędną złożoność i ułatwia zrozumienie oraz utrzymanie kodu.",
-        example:
-          "Zamiast budować rozbudowany system konfiguracji dla dwóch wariantów zachowania, aplikacja wykorzystuje prosty i czytelny warunek.",
-      },
-      {
-        id: "yagni",
-        name: "YAGNI - You Aren't Gonna Need It",
-        desc: "Zasada unikania implementowania funkcjonalności, które nie są obecnie wymagane i nie mają wystarczającego uzasadnienia. Pozwala ograniczyć przedwczesne projektowanie i zbędne mechanizmy.",
-        example:
-          "Aplikacja nie otrzymuje systemu pluginów tylko dlatego, że być może kiedyś pojawi się potrzeba ich obsługi.",
-      },
-      {
-        id: "separation-of-concerns",
-        name: "Separation of Concerns",
-        desc: "Zasada rozdzielania różnych obszarów odpowiedzialności na niezależne części systemu. Każdy komponent powinien koncentrować się na określonym aspekcie działania aplikacji.",
-        example:
-          "Warstwa HTTP odpowiada za komunikację, warstwa aplikacyjna za realizację przypadków użycia, a warstwa domenowa za reguły biznesowe.",
-      },
-      {
-        id: "composition-over-inheritance",
-        name: "Composition over Inheritance",
-        desc: "Preferowanie składania obiektów z mniejszych komponentów zamiast budowania rozbudowanych hierarchii dziedziczenia. Zwiększa elastyczność i pozwala zmieniać zachowanie poprzez wymianę zależności.",
-        example:
-          "Samochód korzysta z niezależnych komponentów Engine i Transmission zamiast dziedziczyć zachowanie z rozbudowanej hierarchii pojazdów.",
-      },
-      {
-        id: "law-of-demeter",
-        name: "Law of Demeter",
-        desc: "Zasada ograniczania wiedzy obiektu o strukturze innych obiektów. Komponent powinien komunikować się przede wszystkim z bezpośrednimi zależnościami, zamiast przechodzić przez długie łańcuchy obiektów.",
-        example:
-          "Zamiast order.getCustomer().getAddress().getCity() domena udostępnia odpowiednio zaprojektowaną metodę pobierającą potrzebną informację.",
-      },
-      {
-        id: "tell-dont-ask",
-        name: "Tell, Don't Ask",
-        desc: "Zasada zachęcająca do przekazywania obiektom poleceń wykonania operacji zamiast pobierania ich wewnętrznego stanu i samodzielnego podejmowania decyzji. Pomaga zachować logikę blisko danych, których dotyczy.",
-        example:
-          "Zamiast sprawdzać status zamówienia i później zmieniać go z zewnątrz, aplikacja wywołuje order.confirm().",
-      },
-      {
-        id: "fail-fast",
-        name: "Fail Fast",
-        desc: "Zasada szybkiego wykrywania i zgłaszania nieprawidłowych warunków, zamiast pozwalania na kontynuowanie operacji z niepoprawnym stanem. Ułatwia diagnozowanie problemów i ogranicza ich propagację.",
-        example:
-          "Funkcja waliduje wymagane argumenty na początku działania i natychmiast zwraca kontrolowany błąd, gdy dane są niepoprawne.",
-      },
-      {
+                                                      {
         id: "principle-of-least-knowledge",
         name: "Principle of Least Knowledge",
         desc: "Zasada ograniczania ilości informacji, które komponent musi znać o innych częściach systemu. Jest blisko związana z Law of Demeter i wspiera luźne powiązanie komponentów.",
         example:
           "Moduł zamówień korzysta z publicznego kontraktu Payments, nie znając wewnętrznej struktury implementacji płatności.",
       },
-      {
-        id: "principle-of-least-astonishment",
-        name: "Principle of Least Astonishment",
-        desc: "Zasada projektowania zachowań i interfejsów w sposób zgodny z rozsądnymi oczekiwaniami użytkowników oraz programistów. Nazwy metod, argumenty i efekty operacji powinny być przewidywalne.",
-        example:
-          "Metoda getUser pobiera użytkownika, a nie modyfikuje jego danych ani nie usuwa rekordu.",
-      },
-      {
-        id: "encapsulation",
-        name: "Encapsulation (Enkapsulacja)",
-        desc: "Zasada ukrywania wewnętrznego stanu obiektu i udostępniania kontrolowanych operacji umożliwiających korzystanie z jego funkcjonalności. Chroni niezmienniki obiektu i ogranicza niekontrolowane modyfikacje.",
-        example:
-          "BankAccount nie udostępnia bezpośredniej modyfikacji salda, lecz oferuje metody deposit i withdraw.",
-      },
-      {
-        id: "information-hiding",
-        name: "Information Hiding",
-        desc: "Zasada ukrywania szczegółów implementacyjnych modułu przed pozostałymi częściami systemu. Pozwala zmieniać wewnętrzną implementację bez konieczności modyfikowania wszystkich jej użytkowników.",
-        example:
-          "Moduł repozytorium ukrywa sposób komunikacji z PostgreSQL i udostępnia jedynie metody wynikające z jego kontraktu.",
-      },
-      {
-        id: "explicit-over-implicit",
-        name: "Explicit over Implicit",
-        desc: "Preferowanie jawnego określania zależności, konfiguracji i zachowań zamiast polegania na ukrytych konwencjach lub nieoczywistych efektach ubocznych. Ułatwia analizę, debugowanie i utrzymanie aplikacji.",
-        example:
-          "Konstruktor otrzymuje wymagane zależności przez Dependency Injection zamiast pobierać je z globalnego kontenera.",
-      },
-      {
+                              {
         id: "least-privilege",
         name: "Principle of Least Privilege",
         desc: "Zasada przyznawania użytkownikom, usługom i procesom wyłącznie tych uprawnień, które są niezbędne do wykonania ich zadań. Ogranicza potencjalne skutki błędów i naruszeń bezpieczeństwa.",
