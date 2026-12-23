@@ -283,6 +283,7 @@ const entryById = new Map(allItems.map((entry) => [entry.item.id, entry]));
 let selectedDomainId = getStoredDomain();
 let doneSet = loadProgress();
 let tooltipInteractionMode = "keyboard";
+let tooltipWheelListenerActive = false;
 let lastProgressSerialized = JSON.stringify([...doneSet]);
 let masonryCards = [];
 let masonryResizeFrame = null;
@@ -469,6 +470,52 @@ function showTooltip(item, anchor) {
   elements.tooltip.classList.add("visible");
   elements.tooltip.setAttribute("aria-hidden", "false");
   applyTooltipPosition(anchor);
+  syncTooltipWheelListener();
+}
+
+function handleTooltipWheel(event) {
+  if (
+    !elements.tooltip.classList.contains("visible") ||
+    event.deltaY === 0
+  ) {
+    return;
+  }
+
+  const maxScrollTop = elements.tooltip.scrollHeight - elements.tooltip.clientHeight;
+  if (maxScrollTop <= 0) {
+    syncTooltipWheelListener();
+    return;
+  }
+
+  const deltaY =
+    event.deltaMode === WheelEvent.DOM_DELTA_LINE
+      ? event.deltaY * 16
+      : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
+        ? event.deltaY * elements.tooltip.clientHeight
+        : event.deltaY;
+  const nextScrollTop = Math.max(
+    0,
+    Math.min(maxScrollTop, elements.tooltip.scrollTop + deltaY),
+  );
+
+  if (nextScrollTop === elements.tooltip.scrollTop) return;
+
+  elements.tooltip.scrollTop = nextScrollTop;
+  event.preventDefault();
+}
+
+function syncTooltipWheelListener() {
+  const tooltipCanScroll =
+    elements.tooltip.classList.contains("visible") &&
+    elements.tooltip.scrollHeight > elements.tooltip.clientHeight;
+
+  if (tooltipCanScroll && !tooltipWheelListenerActive) {
+    window.addEventListener("wheel", handleTooltipWheel, { passive: false });
+    tooltipWheelListenerActive = true;
+  } else if (!tooltipCanScroll && tooltipWheelListenerActive) {
+    window.removeEventListener("wheel", handleTooltipWheel);
+    tooltipWheelListenerActive = false;
+  }
 }
 
 function hideTooltip() {
@@ -476,6 +523,7 @@ function hideTooltip() {
 
   elements.tooltip.classList.remove("visible");
   elements.tooltip.setAttribute("aria-hidden", "true");
+  syncTooltipWheelListener();
 }
 
 function matchesSearch(item, query) {
@@ -781,6 +829,23 @@ function getEntryFromTarget(target) {
 
 window.addEventListener("scroll", hideTooltip, { passive: true });
 window.addEventListener("resize", hideTooltip);
+
+elements.domainNav.addEventListener(
+  "wheel",
+  (event) => {
+    if (
+      event.deltaY === 0 ||
+      event.deltaX !== 0 ||
+      elements.domainNav.scrollWidth <= elements.domainNav.clientWidth
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    elements.domainNav.scrollLeft += event.deltaY;
+  },
+  { passive: false },
+);
 
 elements.tooltip.addEventListener("click", (event) => {
   if (!(event.target instanceof Element)) return;
