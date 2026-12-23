@@ -1,6 +1,7 @@
 import { SECURITY_DATA } from "./data/security.js";
 import { NETWORKING_DATA } from "./data/networking.js";
 import { HARDWARE_DATA } from "./data/hardware.js";
+import { DESIGN_PATTERNS_DATA } from "./data/design-patterns.js";
 
 export const KNOWLEDGE_DOMAINS = [
   {
@@ -17,5 +18,10 @@ export const KNOWLEDGE_DOMAINS = [
     id: "hardware",
     label: "Hardware",
     data: HARDWARE_DATA,
+  },
+  {
+    id: "design-patterns",
+    label: "Design Patterns",
+    data: DESIGN_PATTERNS_DATA,
   },
 ];
