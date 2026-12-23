@@ -818,7 +818,7 @@ export const DESIGN_PATTERNS_DATA = [
     ],
   },
   {
-    category: "Wzorce walidacji i przetwarzania danych",
+    category: "Walidacja i wzorce przetwarzania danych",
     items: [
       {
         id: "input-validation",
@@ -1150,7 +1150,7 @@ export const DESIGN_PATTERNS_DATA = [
     ],
   },
   {
-    category: "Wzorce bezpieczeństwa komunikacji",
+    category: "Bezpieczeństwo i obserwowalność komunikacji",
     items: [
       {
         id: "design-zero-trust",

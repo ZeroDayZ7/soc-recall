@@ -10,6 +10,23 @@ const entries = KNOWLEDGE_DOMAINS.flatMap((domain) =>
 );
 const entryById = new Map(entries.map((entry) => [entry.item.id, entry]));
 
+test("domain registry keeps stable IDs and exposes the updated label", () => {
+  const domainIds = new Set();
+
+  for (const domain of KNOWLEDGE_DOMAINS) {
+    assert.ok(domain.id.trim());
+    assert.ok(domain.label.trim());
+    assert.ok(Array.isArray(domain.data));
+    assert.ok(!domainIds.has(domain.id), `duplicate domain ID: ${domain.id}`);
+    domainIds.add(domain.id);
+  }
+
+  const architectureDomain = KNOWLEDGE_DOMAINS.find(
+    (domain) => domain.id === "design-patterns",
+  );
+  assert.equal(architectureDomain?.label, "Software Architecture & Design");
+});
+
 test("all knowledge entry IDs are globally unique", () => {
   assert.equal(entryById.size, entries.length);
   for (const { item } of entries) {

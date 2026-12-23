@@ -21,7 +21,7 @@ export const KNOWLEDGE_DOMAINS = [
   },
   {
     id: "design-patterns",
-    label: "Design Patterns",
+    label: "Software Architecture & Design",
     data: DESIGN_PATTERNS_DATA,
   },
 ];
