@@ -40,7 +40,7 @@ function validateRequiredDom() {
 function validateRegistry(registry) {
   const errors = [];
   const domainIds = new Set();
-  const qualifiedIds = new Map();
+  const entryIds = new Map();
 
   if (!Array.isArray(registry)) {
     return { valid: false, errors: ["KNOWLEDGE_DOMAINS must be an array."] };
@@ -146,13 +146,12 @@ function validateRegistry(registry) {
           }
           domainEntryIds.add(id);
 
-          const qualifiedId = `${domainId}:${id}`;
-          if (qualifiedIds.has(qualifiedId)) {
+          if (entryIds.has(id)) {
             errors.push(
-              `${location}: duplicate fully qualified id "${qualifiedId}" (already used by "${qualifiedIds.get(qualifiedId)}").`,
+              `${location}: duplicate global id "${id}" (already used by "${entryIds.get(id)}").`,
             );
           } else {
-            qualifiedIds.set(qualifiedId, location);
+            entryIds.set(id, location);
           }
         }
 

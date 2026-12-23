@@ -134,7 +134,7 @@ export const HARDWARE_DATA = [
           "Kontroler dysku lub karta sieciowa przesyłająca bufor danych do RAM podczas gdy CPU liczy inne wątki.",
       },
       {
-        id: "iommu-input-output-memory-management-unit",
+        id: "hardware-iommu",
         name: "IOMMU (Input-Output Memory Management Unit)",
         desc: "Jednostka tłumacząca adresy DMA urządzeń (np. w Intel VT-d lub AMD-Vi) - izoluje dostęp urządzeń do pamięci RAM i umożliwia bezpieczny passthrough.",
         example:

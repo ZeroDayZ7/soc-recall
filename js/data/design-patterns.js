@@ -317,7 +317,7 @@ export const DESIGN_PATTERNS_DATA = [
           "Gra 2D współdzieli tekstury i definicje drzew, przechowując osobno pozycję i stan każdego drzewa.",
       },
       {
-        id: "proxy",
+        id: "design-proxy",
         name: "Proxy (Pełnomocnik)",
         desc: "Udostępnia obiekt pośredniczący o tym samym lub zgodnym interfejsie, który kontroluje dostęp do właściwego obiektu. Może realizować opóźnione ładowanie, cache, kontrolę dostępu lub komunikację zdalną.",
         example:
@@ -1095,7 +1095,7 @@ export const DESIGN_PATTERNS_DATA = [
           "Jeśli usługa rekomendacji jest niedostępna, aplikacja pokazuje popularne produkty zamiast personalizowanych propozycji.",
       },
       {
-        id: "rate-limiting",
+        id: "design-rate-limiting",
         name: "Rate Limiting",
         desc: "Ogranicza liczbę operacji wykonywanych przez klienta lub system w określonym przedziale czasu. Chroni usługi przed nadużyciami i nadmiernym obciążeniem.",
         example:
@@ -1149,7 +1149,7 @@ export const DESIGN_PATTERNS_DATA = [
     category: "Wzorce bezpieczeństwa komunikacji",
     items: [
       {
-        id: "zero-trust",
+        id: "design-zero-trust",
         name: "Zero Trust Architecture",
         desc: "Model bezpieczeństwa zakładający, że żaden użytkownik, urządzenie ani komponent nie powinien być automatycznie uznawany za zaufany tylko ze względu na położenie w sieci. Dostęp jest weryfikowany na podstawie tożsamości, kontekstu i polityk.",
         example:
@@ -1660,15 +1660,8 @@ export const DESIGN_PATTERNS_DATA = [
   {
     category: "Zasady projektowania i dobre praktyki programistyczne",
     items: [
-                                                      {
-        id: "principle-of-least-knowledge",
-        name: "Principle of Least Knowledge",
-        desc: "Zasada ograniczania ilości informacji, które komponent musi znać o innych częściach systemu. Jest blisko związana z Law of Demeter i wspiera luźne powiązanie komponentów.",
-        example:
-          "Moduł zamówień korzysta z publicznego kontraktu Payments, nie znając wewnętrznej struktury implementacji płatności.",
-      },
-                              {
-        id: "least-privilege",
+      {
+        id: "design-least-privilege",
         name: "Principle of Least Privilege",
         desc: "Zasada przyznawania użytkownikom, usługom i procesom wyłącznie tych uprawnień, które są niezbędne do wykonania ich zadań. Ogranicza potencjalne skutki błędów i naruszeń bezpieczeństwa.",
         example:

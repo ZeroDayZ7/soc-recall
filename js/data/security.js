@@ -24,7 +24,7 @@ export const SECURITY_DATA = [
           "Podpis cyfrowy kluczem prywatnym pod dokumentem lub commitem Git.",
       },
       {
-        id: "least-privilege",
+        id: "security-least-privilege",
         name: "Least Privilege",
         desc: "Zasada najmniejszych uprawnień - użytkownik lub proces otrzymuje absolutne minimum dostępu wymagane do pracy.",
         example:
@@ -38,7 +38,7 @@ export const SECURITY_DATA = [
           "WAF + mTLS + segmentacja sieci + RBAC + szyfrowanie bazy danych.",
       },
       {
-        id: "zero-trust",
+        id: "security-zero-trust",
         name: "Zero Trust",
         desc: "Nigdy nie ufaj, zawsze weryfikuj - brak domyślnego zaufania wynikającego z lokalizacji w sieci wewnętrznej.",
         example:
@@ -574,21 +574,21 @@ export const SECURITY_DATA = [
           "Suricata lub Snort analizujący pakiety pod kątem sygnatur exploitów i skanowania.",
       },
       {
-        id: "vpn",
+        id: "security-vpn",
         name: "VPN",
         desc: "Virtual Private Network - szyfrowany tunel łączący zdalnego użytkownika lub oddział z siecią prywatną.",
         example:
           "WireGuard lub Tailscale tworzący bezpieczną sieć mesh między serwerami i laptopem.",
       },
       {
-        id: "nat",
+        id: "security-nat",
         name: "NAT",
         desc: "Network Address Translation - tłumaczenie adresów prywatnych sieci lokalnej na publiczny adres IP (nie jest to mechanizm bezpieczeństwa sam w sobie).",
         example:
           "Router mapuje ruch z podsieci 192.168.1.0/24 na jeden zewnętrzny adres WAN.",
       },
       {
-        id: "proxy",
+        id: "security-proxy",
         name: "Proxy",
         desc: "Pośrednik w ruchu sieciowym: Forward Proxy chroni/kontroluje klientów, Reverse Proxy chroni i odciąża serwery.",
         example:
@@ -1191,18 +1191,11 @@ export const SECURITY_DATA = [
           "Przyjmowanie tokenów bez sprawdzenia odbiorcy/wydawcy lub brak rotacji po kompromitacji.",
       },
       {
-        id: "rate-limiting",
+        id: "security-rate-limiting",
         name: "Rate Limiting",
         desc: "Ograniczanie liczby żądań w czasie dla klienta, IP lub tokena w celu ochrony przed brute-force i nadużyciami.",
         example:
           "Limit prób logowania lub wywołań kosztownego endpointu na minutę.",
-      },
-      {
-        id: "input-validation-14-api-security",
-        name: "Input Validation",
-        desc: "Ścisła weryfikacja typów, schematów i wartości wejściowych w żądaniach API po stronie serwera.",
-        example:
-          "Odrzucanie nieprawidłowych pól, typów i nadmiarowych payloadów przed dalszym przetwarzaniem.",
       },
       {
         id: "api-gateway-security",
@@ -1393,7 +1386,7 @@ export const SECURITY_DATA = [
           "Sprawdzenie, jakie porty i usługi są widoczne na danym hoście lub podsieci.",
       },
       {
-        id: "wireshark",
+        id: "security-wireshark",
         name: "Wireshark",
         desc: "Analizator pakietów sieciowych pozwalający przechwytywać i badać ruch na poziomie protokołów.",
         example:
@@ -1537,7 +1530,7 @@ export const SECURITY_DATA = [
           "Protokół MESI pilnuje, aby rdzenie CPU nie korzystały z nieaktualnych kopii tej samej linii cache.",
       },
       {
-        id: "iommu-input-output-memory-management-unit",
+        id: "security-iommu",
         name: "IOMMU (Input-Output Memory Management Unit)",
         desc: "Sprzętowy mechanizm kontrolujący dostęp urządzeń DMA do pamięci RAM poprzez translację adresów i izolację zakresów pamięci.",
         example:
