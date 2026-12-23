@@ -255,13 +255,15 @@ input[type="checkbox"] {
   top: 0;
   z-index: 9999;
   max-width: min(340px, calc(100vw - 16px));
+  max-height: min(70vh, 560px);
   width: max-content;
   background: #07090d;
   border: 1px solid var(--accent);
   color: #e6edf3;
   padding: 10px 12px;
   font-size: 12px;
-  pointer-events: none;
+  pointer-events: auto;
+  overflow-y: auto;
   display: none;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
 }
@@ -286,6 +288,54 @@ input[type="checkbox"] {
   border-top: 1px dashed var(--border);
   color: var(--muted);
   font-size: 11px;
+}
+
+.tt-related {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--border);
+}
+
+.tt-related-heading {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--accent);
+  font-size: 11px;
+}
+
+.tt-related ul {
+  display: grid;
+  gap: 3px;
+}
+
+.tt-related-link {
+  display: grid;
+  width: 100%;
+  gap: 1px;
+  padding: 4px 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tt-related-link:hover,
+.tt-related-link:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  outline: none;
+}
+
+.tt-related-name {
+  color: #f0f6fc;
+}
+
+.tt-related-context {
+  color: var(--muted);
+  font-size: 10px;
+  overflow-wrap: anywhere;
 }
 
 .noscript {

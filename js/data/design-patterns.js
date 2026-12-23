@@ -322,6 +322,7 @@ export const DESIGN_PATTERNS_DATA = [
         desc: "Udostępnia obiekt pośredniczący o tym samym lub zgodnym interfejsie, który kontroluje dostęp do właściwego obiektu. Może realizować opóźnione ładowanie, cache, kontrolę dostępu lub komunikację zdalną.",
         example:
           "ImageProxy ładuje dużą grafikę dopiero wtedy, gdy jest rzeczywiście potrzebna.",
+        relatedIds: ["networking-proxy", "security-proxy"],
       },
     ],
   },
@@ -894,6 +895,7 @@ export const DESIGN_PATTERNS_DATA = [
         desc: "Pojedynczy punkt wejścia do systemu, który kieruje żądania do odpowiednich usług i może realizować uwierzytelnianie, autoryzację, limitowanie ruchu, agregację odpowiedzi oraz monitoring.",
         example:
           "Klient komunikuje się z API Gateway, który przekazuje żądania do usług Accounts, Orders i Payments.",
+        relatedIds: ["api-gateway-security", "secure-gateway"],
       },
       {
         id: "backend-for-frontend",
@@ -1058,6 +1060,7 @@ export const DESIGN_PATTERNS_DATA = [
         desc: "Monitoruje nieudane wywołania zewnętrznej usługi i czasowo blokuje kolejne próby po przekroczeniu ustalonego progu. Typowe stany to Closed, Open i Half-Open.",
         example:
           "Po serii błędów API płatności Circuit Breaker blokuje dalsze wywołania na określony czas, zamiast przeciążać niedostępną usługę.",
+        relatedIds: ["design-rate-limiting"],
       },
       {
         id: "retry-pattern",
@@ -1100,6 +1103,7 @@ export const DESIGN_PATTERNS_DATA = [
         desc: "Ogranicza liczbę operacji wykonywanych przez klienta lub system w określonym przedziale czasu. Chroni usługi przed nadużyciami i nadmiernym obciążeniem.",
         example:
           "API pozwala wykonać maksymalnie 100 żądań na minutę dla określonego klucza API.",
+        relatedIds: ["security-rate-limiting", "circuit-breaker"],
       },
       {
         id: "load-shedding",
@@ -1154,6 +1158,7 @@ export const DESIGN_PATTERNS_DATA = [
         desc: "Model bezpieczeństwa zakładający, że żaden użytkownik, urządzenie ani komponent nie powinien być automatycznie uznawany za zaufany tylko ze względu na położenie w sieci. Dostęp jest weryfikowany na podstawie tożsamości, kontekstu i polityk.",
         example:
           "Każda usługa weryfikuje tożsamość wywołującego i zakres jego uprawnień, nawet w sieci wewnętrznej.",
+        relatedIds: ["security-zero-trust", "mutual-tls"],
       },
       {
         id: "token-based-authentication",
@@ -1168,6 +1173,7 @@ export const DESIGN_PATTERNS_DATA = [
         desc: "Rozszerza standardowy TLS o wzajemne uwierzytelnianie certyfikatami klienta i serwera. Pozwala potwierdzać tożsamość obu stron połączenia.",
         example:
           "Dwie usługi backendowe ustanawiają połączenie HTTPS, wzajemnie weryfikując certyfikaty.",
+        relatedIds: ["tls", "tls-ssl", "design-zero-trust", "security-zero-trust"],
       },
       {
         id: "secure-gateway",
@@ -1175,6 +1181,7 @@ export const DESIGN_PATTERNS_DATA = [
         desc: "Kontroluje komunikację pomiędzy różnymi strefami zaufania. Może egzekwować uwierzytelnianie, autoryzację, filtrowanie ruchu i polityki bezpieczeństwa.",
         example:
           "Gateway weryfikuje token użytkownika i zakres uprawnień przed przekazaniem żądania do usługi wewnętrznej.",
+        relatedIds: ["api-gateway", "api-gateway-security"],
       },
       {
         id: "correlation-id",
@@ -1666,6 +1673,7 @@ export const DESIGN_PATTERNS_DATA = [
         desc: "Zasada przyznawania użytkownikom, usługom i procesom wyłącznie tych uprawnień, które są niezbędne do wykonania ich zadań. Ogranicza potencjalne skutki błędów i naruszeń bezpieczeństwa.",
         example:
           "Worker przetwarzający powiadomienia ma dostęp do kolejki wiadomości, ale nie posiada uprawnień do modyfikowania danych płatniczych.",
+        relatedIds: ["security-least-privilege"],
       },
       {
         id: "single-level-of-abstraction",

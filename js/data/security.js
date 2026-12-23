@@ -29,6 +29,7 @@ export const SECURITY_DATA = [
         desc: "Zasada najmniejszych uprawnień - użytkownik lub proces otrzymuje absolutne minimum dostępu wymagane do pracy.",
         example:
           "Kontener działa jako non-root, a konto aplikacji ma tylko SELECT/INSERT na konkretnych tabelach.",
+        relatedIds: ["design-least-privilege"],
       },
       {
         id: "defense-in-depth",
@@ -43,6 +44,7 @@ export const SECURITY_DATA = [
         desc: "Nigdy nie ufaj, zawsze weryfikuj - brak domyślnego zaufania wynikającego z lokalizacji w sieci wewnętrznej.",
         example:
           "Każdy request między mikroserwisami wymaga uwierzytelnienia mTLS i ważnego tokena.",
+        relatedIds: ["design-zero-trust", "mutual-tls"],
       },
       {
         id: "threat-modeling",
@@ -511,6 +513,7 @@ export const SECURITY_DATA = [
         desc: "Protokoły zapewniające poufność i integralność komunikacji w sieci (SSL jest przestarzały, używa się TLS 1.2/1.3).",
         example:
           "HTTPS chroniący ruch między przeglądarką a serwerem przed podsłuchem i modyfikacją.",
+        relatedIds: ["tls", "mutual-tls"],
       },
       {
         id: "key-exchange",
@@ -579,6 +582,7 @@ export const SECURITY_DATA = [
         desc: "Virtual Private Network - szyfrowany tunel łączący zdalnego użytkownika lub oddział z siecią prywatną.",
         example:
           "WireGuard lub Tailscale tworzący bezpieczną sieć mesh między serwerami i laptopem.",
+        relatedIds: ["networking-vpn"],
       },
       {
         id: "security-nat",
@@ -586,6 +590,7 @@ export const SECURITY_DATA = [
         desc: "Network Address Translation - tłumaczenie adresów prywatnych sieci lokalnej na publiczny adres IP (nie jest to mechanizm bezpieczeństwa sam w sobie).",
         example:
           "Router mapuje ruch z podsieci 192.168.1.0/24 na jeden zewnętrzny adres WAN.",
+        relatedIds: ["networking-nat"],
       },
       {
         id: "security-proxy",
@@ -593,6 +598,7 @@ export const SECURITY_DATA = [
         desc: "Pośrednik w ruchu sieciowym: Forward Proxy chroni/kontroluje klientów, Reverse Proxy chroni i odciąża serwery.",
         example:
           "Nginx/Envoy jako reverse proxy terminujący TLS i ukrywający topologię backendu.",
+        relatedIds: ["networking-proxy", "design-proxy"],
       },
       {
         id: "segmentation",
@@ -1196,6 +1202,7 @@ export const SECURITY_DATA = [
         desc: "Ograniczanie liczby żądań w czasie dla klienta, IP lub tokena w celu ochrony przed brute-force i nadużyciami.",
         example:
           "Limit prób logowania lub wywołań kosztownego endpointu na minutę.",
+        relatedIds: ["design-rate-limiting", "api-gateway-security"],
       },
       {
         id: "api-gateway-security",
@@ -1203,6 +1210,7 @@ export const SECURITY_DATA = [
         desc: "Centralne egzekwowanie polityk bezpieczeństwa na wejściu do API - autoryzacja, limity, filtrowanie i logowanie.",
         example:
           "Weryfikacja tokenów, rate limiting i blokowanie podejrzanego ruchu przed dotarciem do usług backendowych.",
+        relatedIds: ["api-gateway", "secure-gateway", "security-rate-limiting"],
       },
     ],
   },
@@ -1391,6 +1399,7 @@ export const SECURITY_DATA = [
         desc: "Analizator pakietów sieciowych pozwalający przechwytywać i badać ruch na poziomie protokołów.",
         example:
           "Diagnostyka komunikacji sieciowej, opóźnień lub nietypowych pakietów w ruchu.",
+        relatedIds: ["networking-wireshark"],
       },
       {
         id: "nessus",
@@ -1535,6 +1544,7 @@ export const SECURITY_DATA = [
         desc: "Sprzętowy mechanizm kontrolujący dostęp urządzeń DMA do pamięci RAM poprzez translację adresów i izolację zakresów pamięci.",
         example:
           "IOMMU ogranicza kartę PCIe do dostępu wyłącznie do przydzielonych jej obszarów pamięci, zamiast pozwalać na dowolny dostęp DMA.",
+        relatedIds: ["hardware-iommu"],
       },
       {
         id: "rowhammer",

@@ -132,6 +132,7 @@ export const HARDWARE_DATA = [
         desc: "Mechanizm pozwalający urządzeniu peryferyjnemu czytać i zapisywać bezpośrednio pamięć RAM bez angażowania rdzeni CPU do kopiowania każdego bajtu.",
         example:
           "Kontroler dysku lub karta sieciowa przesyłająca bufor danych do RAM podczas gdy CPU liczy inne wątki.",
+        relatedIds: ["hardware-iommu"],
       },
       {
         id: "hardware-iommu",
@@ -139,6 +140,7 @@ export const HARDWARE_DATA = [
         desc: "Jednostka tłumacząca adresy DMA urządzeń (np. w Intel VT-d lub AMD-Vi) - izoluje dostęp urządzeń do pamięci RAM i umożliwia bezpieczny passthrough.",
         example:
           "Przepięcie karty GPU lub kontrolera USB bezpośrednio do maszyny wirtualnej (VFIO / PCI passthrough).",
+        relatedIds: ["security-iommu", "dma-direct-memory-access"],
       },
       {
         id: "irq-interrupt-request",

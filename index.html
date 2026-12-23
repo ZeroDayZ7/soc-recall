@@ -55,13 +55,18 @@
 
     <div
       id="tooltip"
-      role="tooltip"
+      role="dialog"
+      aria-label="Szczegóły zagadnienia"
       aria-live="polite"
       aria-hidden="true"
     >
       <strong class="tt-title" id="ttTitle"></strong>
       <div class="tt-desc" id="ttDesc"></div>
       <div class="tt-example" id="ttExample"></div>
+      <section class="tt-related" id="ttRelated" aria-label="Powiązane zagadnienia" hidden>
+        <strong class="tt-related-heading">Powiązane zagadnienia</strong>
+        <ul id="ttRelatedList"></ul>
+      </section>
     </div>
 
     <div

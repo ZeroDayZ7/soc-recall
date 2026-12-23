@@ -1,6 +1,7 @@
 import { KNOWLEDGE_DOMAINS } from "./domain-registry.js";
 import { DOCUMENTATION_REGISTRY } from "./documentation-registry.js";
 import { openDocumentation } from "./documentation-modal.js";
+import { resolveRelatedEntries } from "./related-entries.js";
 
 const STORAGE_KEY = "soc_recall_progress_v2";
 const DOMAIN_STORAGE_KEY = "soc_recall_selected_domain_v1";
@@ -14,6 +15,8 @@ const elements = {
   tooltipTitle: document.querySelector("#ttTitle"),
   tooltipDesc: document.querySelector("#ttDesc"),
   tooltipExample: document.querySelector("#ttExample"),
+  tooltipRelated: document.querySelector("#ttRelated"),
+  tooltipRelatedList: document.querySelector("#ttRelatedList"),
 };
 
 function validateRequiredDom() {
@@ -26,6 +29,8 @@ function validateRequiredDom() {
     ["tooltipTitle", "#ttTitle"],
     ["tooltipDesc", "#ttDesc"],
     ["tooltipExample", "#ttExample"],
+    ["tooltipRelated", "#ttRelated"],
+    ["tooltipRelatedList", "#ttRelatedList"],
   ];
   const missing = required
     .filter(([name]) => !elements[name])
@@ -41,6 +46,7 @@ function validateRegistry(registry) {
   const errors = [];
   const domainIds = new Set();
   const entryIds = new Map();
+  const relationships = [];
 
   if (!Array.isArray(registry)) {
     return { valid: false, errors: ["KNOWLEDGE_DOMAINS must be an array."] };
@@ -161,8 +167,41 @@ function validateRegistry(registry) {
         if (item.example !== undefined && typeof item.example !== "string") {
           errors.push(`${location}: optional example must be a string.`);
         }
+        if (item.relatedIds !== undefined) {
+          if (!Array.isArray(item.relatedIds)) {
+            errors.push(`${location}: optional relatedIds must be an array.`);
+          } else {
+            const relatedIds = new Set();
+            item.relatedIds.forEach((relatedId) => {
+              if (typeof relatedId !== "string" || !relatedId.trim()) {
+                errors.push(
+                  `${location}: relatedIds must contain non-empty ID strings.`,
+                );
+                return;
+              }
+              if (relatedId === id) {
+                errors.push(`${location}: relatedIds cannot contain its own id.`);
+              }
+              if (relatedIds.has(relatedId)) {
+                errors.push(
+                  `${location}: relatedIds contains duplicate id "${relatedId}".`,
+                );
+              }
+              relatedIds.add(relatedId);
+              relationships.push({ id, relatedId, location });
+            });
+          }
+        }
       });
     });
+  });
+
+  relationships.forEach(({ relatedId, location }) => {
+    if (!entryIds.has(relatedId)) {
+      errors.push(
+        `${location}: related id "${relatedId}" does not match an existing entry.`,
+      );
+    }
   });
 
   return { valid: errors.length === 0, errors };
@@ -212,6 +251,7 @@ const allItems = domains.flatMap((domain) =>
 const entryByKey = new Map(
   allItems.map((entry) => [getEntryKey(entry.domain.id, entry.item), entry]),
 );
+const entryById = new Map(allItems.map((entry) => [entry.item.id, entry]));
 
 let selectedDomainId = getStoredDomain();
 let doneSet = loadProgress();
@@ -380,6 +420,28 @@ function showTooltip(item, anchor, event) {
       elements.tooltipExample.textContent = "";
     }
   }
+
+  elements.tooltipRelatedList.replaceChildren();
+  const relatedEntries = resolveRelatedEntries(item, entryById);
+  elements.tooltipRelated.hidden = relatedEntries.length === 0;
+  relatedEntries.forEach((entry) => {
+    const listItem = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "tt-related-link";
+    button.dataset.entryId = getEntryKey(entry.domain.id, entry.item);
+
+    const name = document.createElement("span");
+    name.className = "tt-related-name";
+    name.textContent = entry.item.name;
+    const context = document.createElement("span");
+    context.className = "tt-related-context";
+    context.textContent = `${entry.domain.label} · ${entry.section.category}`;
+
+    button.append(name, context);
+    listItem.appendChild(button);
+    elements.tooltipRelatedList.appendChild(listItem);
+  });
 
   if (tooltipFrame !== null) {
     window.cancelAnimationFrame(tooltipFrame);
@@ -742,6 +804,36 @@ function getEntryFromTarget(target) {
 window.addEventListener("scroll", hideTooltip, { passive: true });
 window.addEventListener("resize", hideTooltip);
 
+elements.tooltip.addEventListener("click", (event) => {
+  if (!(event.target instanceof Element)) return;
+  const button = event.target.closest("button[data-entry-id]");
+  if (!button) return;
+
+  const entry = entryByKey.get(button.dataset.entryId);
+  if (!entry) return;
+
+  selectDomain(entry.domain.id);
+  elements.search.value = "";
+  const entryKey = getEntryKey(entry.domain.id, entry.item);
+  window.requestAnimationFrame(() => {
+    const entryElement = elements.app.querySelector(
+      `li[data-entry-id="${CSS.escape(entryKey)}"] input[type="checkbox"]`,
+    );
+    entryElement?.focus();
+  });
+});
+
+elements.tooltip.addEventListener("mouseleave", hideTooltip);
+elements.tooltip.addEventListener("focusout", (event) => {
+  if (
+    event.relatedTarget instanceof Node &&
+    elements.tooltip.contains(event.relatedTarget)
+  ) {
+    return;
+  }
+  hideTooltip();
+});
+
 function scheduleMasonryResize() {
   if (masonryResizeFrame !== null) {
     window.cancelAnimationFrame(masonryResizeFrame);
@@ -815,6 +907,7 @@ elements.app.addEventListener("mouseout", (event) => {
     event.relatedTarget instanceof Element
       ? event.relatedTarget.closest(ENTRY_SELECTOR)
       : null;
+  if (elements.tooltip.contains(event.relatedTarget)) return;
   if (fromElement !== toElement) hideTooltip();
 });
 
@@ -832,6 +925,8 @@ elements.app.addEventListener("focusout", (event) => {
     hideTooltip();
     return;
   }
+
+  if (elements.tooltip.contains(event.relatedTarget)) return;
 
   const fromElement = event.target.closest(ENTRY_SELECTOR);
   const toElement = event.relatedTarget.closest(ENTRY_SELECTOR);
