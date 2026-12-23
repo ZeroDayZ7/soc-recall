@@ -476,7 +476,7 @@ function createItem(domain, item) {
     infoButton.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
-      openDocumentation(documentation);
+      openDocumentation(documentation, infoButton);
     });
     li.appendChild(infoButton);
   }

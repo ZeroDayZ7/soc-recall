@@ -12,6 +12,7 @@ function resolveDocumentUrl(source, value) {
     ? new URL(value, window.location.origin)
     : new URL(value, sourceUrl);
 
+  if (resolved.origin !== window.location.origin) return null;
   if (!resolved.pathname.startsWith(ALLOWED_DOCUMENT_ROOT)) return null;
   return resolved.href;
 }
@@ -44,16 +45,20 @@ export function renderMarkdown(markdown, source) {
     const href = link.getAttribute("href") || "";
     if (href.startsWith("#")) return;
 
+    if (/^https?:\/\//i.test(href) || /^mailto:/i.test(href)) {
+      if (/^https?:\/\//i.test(href)) {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
+      return;
+    }
+
     const resolved = resolveDocumentUrl(source, href);
     if (!resolved) {
       link.removeAttribute("href");
       link.setAttribute("aria-disabled", "true");
     } else {
       link.href = resolved;
-      if (!resolved.startsWith(`${window.location.origin}/docs/`)) {
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-      }
     }
   });
 

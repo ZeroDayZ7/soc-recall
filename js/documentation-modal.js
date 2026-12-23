@@ -8,16 +8,21 @@ const section = overlay?.querySelector("#documentationSection");
 const content = overlay?.querySelector("#documentationContent");
 
 let previousOverflow = "";
+let pageScrollLocked = false;
 let previouslyFocused = null;
 let loadRequest = 0;
 
 function lockPageScroll() {
+  if (pageScrollLocked) return;
   previousOverflow = document.body.style.overflow;
   document.body.style.overflow = "hidden";
+  pageScrollLocked = true;
 }
 
 function unlockPageScroll() {
+  if (!pageScrollLocked) return;
   document.body.style.overflow = previousOverflow;
+  pageScrollLocked = false;
 }
 
 export function closeDocumentation() {
@@ -27,15 +32,15 @@ export function closeDocumentation() {
   overlay.classList.remove("open");
   overlay.setAttribute("aria-hidden", "true");
   unlockPageScroll();
-  previouslyFocused?.focus();
+  if (previouslyFocused?.isConnected) previouslyFocused.focus();
 }
 
-export async function openDocumentation(documentation) {
+export async function openDocumentation(documentation, trigger = document.activeElement) {
   if (!overlay || !dialog || !closeButton || !title || !section || !content) {
     throw new Error("SOC Recall: documentation modal is missing.");
   }
 
-  previouslyFocused = document.activeElement;
+  previouslyFocused = trigger instanceof HTMLElement ? trigger : document.activeElement;
   const requestId = ++loadRequest;
 
   title.textContent = documentation.title;
@@ -78,6 +83,31 @@ if (overlay && dialog && closeButton) {
   });
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closeDocumentation();
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeDocumentation();
+      return;
+    }
+
+    if (event.key !== "Tab" || !overlay.classList.contains("open")) return;
+
+    const focusable = dialog.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    );
+    if (focusable.length === 0) {
+      event.preventDefault();
+      closeButton.focus();
+      return;
+    }
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+      event.preventDefault();
+      first.focus();
+    }
   });
 }
