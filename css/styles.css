@@ -647,6 +647,17 @@ input[type="checkbox"] {
   margin: 20px 0;
 }
 
+.masonry-measurement {
+  position: absolute;
+  left: -100000px;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  visibility: hidden;
+  pointer-events: none;
+  gap: 14px;
+}
+
 @media (max-width: 640px) {
   body {
     padding: 12px;

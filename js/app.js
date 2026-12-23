@@ -222,6 +222,9 @@ let tooltipInteractionMode = "keyboard";
 let lastProgressSerialized = JSON.stringify([...doneSet]);
 let masonryCards = [];
 let masonryResizeFrame = null;
+let masonryLastWidth = 0;
+let masonryLastColumnCount = 0;
+let masonryResizeObserver = null;
 
 function getEntryKey(domainId, item) {
   return `${domainId}:${item.id}`;
@@ -500,13 +503,23 @@ function getMasonryColumnCount() {
   return 1;
 }
 
-function arrangeMasonry(cards) {
+function arrangeMasonry(cards, force = false) {
+  if (!force && masonryCards === cards) return;
+
   masonryCards = cards;
   elements.app.replaceChildren();
 
-  if (cards.length === 0) return;
+  if (cards.length === 0) {
+    masonryLastWidth = 0;
+    masonryLastColumnCount = 0;
+    return;
+  }
 
   const columnCount = getMasonryColumnCount();
+  const gap = window.innerWidth <= 640 ? 10 : 14;
+  const appWidth = elements.app.clientWidth;
+  const columnWidth = Math.max(1, (appWidth - gap * (columnCount - 1)) / columnCount);
+
   const fragment = document.createDocumentFragment();
   const columns = [];
 
@@ -520,13 +533,34 @@ function arrangeMasonry(cards) {
 
   elements.app.appendChild(fragment);
 
+  const measurement = document.createElement("div");
+  measurement.className = "masonry-measurement";
+  measurement.style.width = `${columnWidth}px`;
+  const cardFragment = document.createDocumentFragment();
   cards.forEach((card) => {
-    const shortestColumn = columns.reduce((shortest, column) =>
-      column.offsetHeight < shortest.offsetHeight ? column : shortest
-    );
-    shortestColumn.appendChild(card);
-    card.style.width = `${shortestColumn.clientWidth}px`;
+    card.style.width = `${columnWidth}px`;
+    cardFragment.appendChild(card);
   });
+  measurement.appendChild(cardFragment);
+  elements.app.appendChild(measurement);
+
+  const cardHeights = cards.map((card) => card.offsetHeight);
+  measurement.remove();
+
+  const columnHeights = columns.map(() => 0);
+  cards.forEach((card, index) => {
+    let shortestIndex = 0;
+    for (let columnIndex = 1; columnIndex < columnCount; columnIndex += 1) {
+      if (columnHeights[columnIndex] < columnHeights[shortestIndex]) {
+        shortestIndex = columnIndex;
+      }
+    }
+    columns[shortestIndex].appendChild(card);
+    columnHeights[shortestIndex] += cardHeights[index] + gap;
+  });
+
+  masonryLastWidth = Math.round(appWidth);
+  masonryLastColumnCount = columnCount;
 }
 
 function createEmptyState(query) {
@@ -573,13 +607,11 @@ function renderDomain(filter = "") {
     cards.push(card);
   });
 
-  elements.app.append(...cards);
-
   if (resultCount === 0) {
     masonryCards = [];
     elements.app.appendChild(createEmptyState(filter.trim()));
   } else {
-    arrangeMasonry(cards);
+    arrangeMasonry(cards, true);
   }
 }
 
@@ -649,7 +681,7 @@ function renderGlobalSearch(queryText) {
     masonryCards = [];
     elements.app.appendChild(createEmptyState(queryText.trim()));
   } else {
-    arrangeMasonry(cards);
+    arrangeMasonry(cards, true);
   }
 }
 
@@ -710,15 +742,43 @@ function getEntryFromTarget(target) {
 
 window.addEventListener("scroll", hideTooltip, { passive: true });
 window.addEventListener("resize", hideTooltip);
-window.addEventListener("resize", () => {
+
+function scheduleMasonryResize() {
   if (masonryResizeFrame !== null) {
     window.cancelAnimationFrame(masonryResizeFrame);
   }
   masonryResizeFrame = window.requestAnimationFrame(() => {
     masonryResizeFrame = null;
-    if (masonryCards.length > 0) arrangeMasonry(masonryCards);
+    if (masonryCards.length === 0) return;
+
+    const nextWidth = Math.round(elements.app.clientWidth);
+    const nextColumnCount = getMasonryColumnCount();
+    if (
+      nextWidth === masonryLastWidth &&
+      nextColumnCount === masonryLastColumnCount
+    ) {
+      return;
+    }
+
+    arrangeMasonry(masonryCards, true);
   });
-});
+}
+
+window.addEventListener("resize", scheduleMasonryResize);
+
+if (typeof ResizeObserver === "function") {
+  masonryResizeObserver = new ResizeObserver((entries) => {
+    if (
+      entries.some(
+        (entry) =>
+          Math.round(entry.contentRect.width) !== masonryLastWidth,
+      )
+    ) {
+      scheduleMasonryResize();
+    }
+  });
+  masonryResizeObserver.observe(elements.app);
+}
 
 selectDomain(selectedDomainId);
 
@@ -811,16 +871,4 @@ elements.app.addEventListener("keydown", (event) => {
     event.preventDefault();
     showTooltip(entry.item, entry.entryElement);
   }
-});
-
-masonryResizeFrame = window.requestAnimationFrame(function resizeMasonry() {
-  if (masonryCards.length > 0) {
-    const columnCount = getMasonryColumnCount();
-    const cardWidth = `${Math.floor(100 / columnCount)}%`;
-    masonryCards.forEach((card) => {
-      card.style.width = cardWidth;
-    });
-    arrangeMasonry(masonryCards);
-  }
-  masonryResizeFrame = window.requestAnimationFrame(resizeMasonry);
 });
