@@ -83,6 +83,7 @@ export const NETWORKING_DATA = [
         desc: "TLS (Transport Layer Security) to protokół kryptograficzny zabezpieczający komunikację pomiędzy urządzeniami. Zapewnia poufność, integralność oraz możliwość uwierzytelnienia drugiej strony za pomocą certyfikatów. Podczas handshake strony uzgadniają parametry kryptograficzne i ustanawiają klucze sesyjne. TLS jest wykorzystywany między innymi przez HTTPS, pocztę elektroniczną i wiele API.",
         example:
           "Podczas otwierania strony HTTPS przeglądarka i serwer uzgadniają parametry TLS, weryfikują certyfikat serwera i ustanawiają klucze sesyjne, które zabezpieczają dalszą komunikację.",
+        relatedIds: ["tls-ssl", "mutual-tls"],
       },
       {
         id: "icmp",
@@ -158,11 +159,12 @@ export const NETWORKING_DATA = [
     category: "Network Infrastructure and Security",
     items: [
       {
-        id: "nat",
+        id: "networking-nat",
         name: "NAT",
         desc: "NAT (Network Address Translation) to mechanizm modyfikowania adresów IP w nagłówkach pakietów podczas przechodzenia przez urządzenie sieciowe. Jest często używany do umożliwienia wielu urządzeniom korzystania z jednego publicznego adresu IPv4. W typowej sieci domowej stosuje się PAT (Port Address Translation), który rozróżnia połączenia również za pomocą numerów portów.",
         example:
           "Kilka urządzeń w sieci domowej korzysta z prywatnych adresów 192.168.1.x. Router tłumaczy ich połączenia na jeden publiczny adres IP, wykorzystując różne porty do rozróżnienia sesji.",
+        relatedIds: ["security-nat", "networking-vpn"],
       },
       {
         id: "firewall",
@@ -172,18 +174,20 @@ export const NETWORKING_DATA = [
           "Reguła firewalla pozwala komputerom pracowników łączyć się z serwerem aplikacji na TCP 443, ale blokuje bezpośredni dostęp do portu administracyjnego TCP 22.",
       },
       {
-        id: "vpn",
+        id: "networking-vpn",
         name: "VPN",
         desc: "VPN (Virtual Private Network) to technologia tworząca logiczny, zabezpieczony kanał komunikacji przez inną sieć, np. Internet. Może wykorzystywać szyfrowanie, uwierzytelnianie i tunelowanie pakietów. Stosuje się ją do bezpiecznego dostępu zdalnego do zasobów firmowych oraz łączenia oddziałów. VPN nie zapewnia automatycznie anonimowości ani pełnej ochrony urządzenia.",
         example:
           "Pracownik łączy się z firmową siecią przez VPN. Jego komputer uzyskuje bezpieczny dostęp do wewnętrznych serwerów, mimo że fizycznie znajduje się poza biurem.",
+        relatedIds: ["security-vpn", "networking-nat"],
       },
       {
-        id: "proxy",
+        id: "networking-proxy",
         name: "Proxy Server",
         desc: "Proxy Server to serwer pośredniczący w komunikacji między klientem a serwerem docelowym. Może przekazywać żądania, filtrować ruch, buforować odpowiedzi, rejestrować aktywność lub ukrywać adres klienta przed serwerem docelowym. Forward Proxy działa po stronie klienta, a Reverse Proxy po stronie serwera i często obsługuje wiele usług za jednym punktem wejścia.",
         example:
           "Przeglądarka wysyła żądanie do firmowego proxy, które sprawdza reguły dostępu i przekazuje żądanie do strony internetowej. Reverse proxy może natomiast odbierać żądania użytkowników i przekazywać je do odpowiednich serwerów aplikacyjnych.",
+        relatedIds: ["security-proxy", "design-proxy"],
       },
       {
         id: "cdn",
@@ -233,11 +237,12 @@ export const NETWORKING_DATA = [
           "netstat -ano w Windows pokazuje aktywne połączenia, porty nasłuchujące, adresy oraz identyfikatory PID procesów, które można powiązać z programami w Menedżerze zadań.",
       },
       {
-        id: "wireshark",
+        id: "networking-wireshark",
         name: "Wireshark",
         desc: "Wireshark to analizator ruchu sieciowego umożliwiający przechwytywanie i analizowanie pakietów. Pozwala obserwować protokoły, adresy, porty, nagłówki i przebieg komunikacji. Jest wykorzystywany do diagnozowania problemów sieciowych, nauki protokołów i analizy bezpieczeństwa. Przy szyfrowanej komunikacji zawartość aplikacyjna jest zwykle niedostępna bez odpowiednich kluczy, ale metadane połączenia nadal mogą być widoczne.",
         example:
           "Przechwytujesz ruch podczas otwierania strony internetowej i analizujesz zapytanie DNS, ustanawianie połączenia TCP, handshake TLS oraz późniejszą komunikację HTTPS.",
+        relatedIds: ["security-wireshark"],
       },
     ],
   },

@@ -1,0 +1,10 @@
+{
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "dompurify": "3.5.2",
+    "marked": "16.4.2"
+  }
+}

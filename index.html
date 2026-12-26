@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#0b0e14" />
     <meta
       name="description"
-      content="Interaktywna, osobista macierz wiedzy z zakresu cyberbezpieczeństwa."
+      content="Interaktywna, osobista macierz wiedzy z zakresu cyberbezpieczeństwa, sieci, sprzętu i architektury oprogramowania."
     />
     <meta name="robots" content="noindex, nofollow, noarchive" />
 
@@ -15,14 +15,14 @@
     <meta property="og:title" content="KNOWLEDGE MATRIX" />
     <meta
       property="og:description"
-      content="Interaktywna macierz pojęć i zagadnień cyberbezpieczeństwa."
+      content="Interaktywna macierz pojęć z zakresu cyberbezpieczeństwa, sieci, sprzętu i architektury oprogramowania."
     />
 
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="KNOWLEDGE MATRIX" />
     <meta
       name="twitter:description"
-      content="Interaktywna macierz pojęć i zagadnień cyberbezpieczeństwa."
+      content="Interaktywna macierz pojęć z zakresu cyberbezpieczeństwa, sieci, sprzętu i architektury oprogramowania."
     />
 
     <link
@@ -55,13 +55,47 @@
 
     <div
       id="tooltip"
-      role="tooltip"
+      role="dialog"
+      aria-label="Szczegóły zagadnienia"
       aria-live="polite"
       aria-hidden="true"
     >
       <strong class="tt-title" id="ttTitle"></strong>
       <div class="tt-desc" id="ttDesc"></div>
       <div class="tt-example" id="ttExample"></div>
+      <section class="tt-related" id="ttRelated" aria-label="Powiązane zagadnienia" hidden>
+        <strong class="tt-related-heading">Powiązane zagadnienia</strong>
+        <ul id="ttRelatedList"></ul>
+      </section>
+    </div>
+
+    <div
+      id="documentationModal"
+      class="documentation-modal"
+      role="presentation"
+      aria-hidden="true"
+    >
+      <section
+        class="documentation-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="documentationTitle"
+        aria-describedby="documentationSection"
+      >
+        <header class="documentation-modal-header">
+          <div>
+            <span id="documentationSection" class="documentation-section"></span>
+            <h1 id="documentationTitle"></h1>
+          </div>
+          <button
+            id="documentationClose"
+            class="documentation-close"
+            type="button"
+            aria-label="Zamknij dokumentację"
+          >×</button>
+        </header>
+        <article id="documentationContent" class="documentation-loading" aria-live="polite"></article>
+      </section>
     </div>
 
     <noscript>

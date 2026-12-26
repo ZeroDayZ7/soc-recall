@@ -1,6 +1,6 @@
 export const HARDWARE_DATA = [
   {
-    category: "1. Procesor (CPU) i pamięć operacyjna",
+    category: "Procesor (CPU) i pamięć operacyjna",
     items: [
       {
         id: "cpu-central-processing-unit",
@@ -96,7 +96,7 @@ export const HARDWARE_DATA = [
     ],
   },
   {
-    category: "2. Płyta główna, magistrala i I/O",
+    category: "Płyta główna, magistrala i I/O",
     items: [
       {
         id: "pci-peripheral-component-interconnect",
@@ -132,13 +132,15 @@ export const HARDWARE_DATA = [
         desc: "Mechanizm pozwalający urządzeniu peryferyjnemu czytać i zapisywać bezpośrednio pamięć RAM bez angażowania rdzeni CPU do kopiowania każdego bajtu.",
         example:
           "Kontroler dysku lub karta sieciowa przesyłająca bufor danych do RAM podczas gdy CPU liczy inne wątki.",
+        relatedIds: ["hardware-iommu"],
       },
       {
-        id: "iommu-input-output-memory-management-unit",
+        id: "hardware-iommu",
         name: "IOMMU (Input-Output Memory Management Unit)",
         desc: "Jednostka tłumacząca adresy DMA urządzeń (np. w Intel VT-d lub AMD-Vi) - izoluje dostęp urządzeń do pamięci RAM i umożliwia bezpieczny passthrough.",
         example:
           "Przepięcie karty GPU lub kontrolera USB bezpośrednio do maszyny wirtualnej (VFIO / PCI passthrough).",
+        relatedIds: ["security-iommu", "dma-direct-memory-access"],
       },
       {
         id: "irq-interrupt-request",
@@ -171,7 +173,7 @@ export const HARDWARE_DATA = [
     ],
   },
   {
-    category: "3. Pamięć masowa i interfejsy dyskowe",
+    category: "Pamięć masowa i interfejsy dyskowe",
     items: [
       {
         id: "ssd-solid-state-drive",
@@ -239,7 +241,7 @@ export const HARDWARE_DATA = [
     ],
   },
   {
-    category: "4. Grafika, wyświetlanie i zasilanie",
+    category: "Grafika, wyświetlanie i zasilanie",
     items: [
       {
         id: "vram-video-ram",

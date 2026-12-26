@@ -1,4 +1,7 @@
 import { KNOWLEDGE_DOMAINS } from "./domain-registry.js";
+import { DOCUMENTATION_REGISTRY } from "./documentation-registry.js";
+import { openDocumentation } from "./documentation-modal.js";
+import { resolveRelatedEntries } from "./related-entries.js";
 
 const STORAGE_KEY = "soc_recall_progress_v2";
 const DOMAIN_STORAGE_KEY = "soc_recall_selected_domain_v1";
@@ -12,6 +15,8 @@ const elements = {
   tooltipTitle: document.querySelector("#ttTitle"),
   tooltipDesc: document.querySelector("#ttDesc"),
   tooltipExample: document.querySelector("#ttExample"),
+  tooltipRelated: document.querySelector("#ttRelated"),
+  tooltipRelatedList: document.querySelector("#ttRelatedList"),
 };
 
 function validateRequiredDom() {
@@ -24,6 +29,8 @@ function validateRequiredDom() {
     ["tooltipTitle", "#ttTitle"],
     ["tooltipDesc", "#ttDesc"],
     ["tooltipExample", "#ttExample"],
+    ["tooltipRelated", "#ttRelated"],
+    ["tooltipRelatedList", "#ttRelatedList"],
   ];
   const missing = required
     .filter(([name]) => !elements[name])
@@ -38,7 +45,8 @@ function validateRequiredDom() {
 function validateRegistry(registry) {
   const errors = [];
   const domainIds = new Set();
-  const qualifiedIds = new Map();
+  const entryIds = new Map();
+  const relationships = [];
 
   if (!Array.isArray(registry)) {
     return { valid: false, errors: ["KNOWLEDGE_DOMAINS must be an array."] };
@@ -144,13 +152,12 @@ function validateRegistry(registry) {
           }
           domainEntryIds.add(id);
 
-          const qualifiedId = `${domainId}:${id}`;
-          if (qualifiedIds.has(qualifiedId)) {
+          if (entryIds.has(id)) {
             errors.push(
-              `${location}: duplicate fully qualified id "${qualifiedId}" (already used by "${qualifiedIds.get(qualifiedId)}").`,
+              `${location}: duplicate global id "${id}" (already used by "${entryIds.get(id)}").`,
             );
           } else {
-            qualifiedIds.set(qualifiedId, location);
+            entryIds.set(id, location);
           }
         }
 
@@ -160,8 +167,68 @@ function validateRegistry(registry) {
         if (item.example !== undefined && typeof item.example !== "string") {
           errors.push(`${location}: optional example must be a string.`);
         }
+        if (
+          item.difficulty !== undefined &&
+          !["beginner", "intermediate", "advanced"].includes(item.difficulty)
+        ) {
+          errors.push(
+            `${location}: difficulty must be beginner, intermediate or advanced.`,
+          );
+        }
+        if (item.tags !== undefined) {
+          if (!Array.isArray(item.tags)) {
+            errors.push(`${location}: optional tags must be an array.`);
+          } else {
+            const tags = new Set();
+            item.tags.forEach((tag) => {
+              if (typeof tag !== "string" || !tag.trim()) {
+                errors.push(
+                  `${location}: tags must contain non-empty strings.`,
+                );
+                return;
+              }
+              if (tags.has(tag)) {
+                errors.push(`${location}: duplicate tag "${tag}".`);
+              }
+              tags.add(tag);
+            });
+          }
+        }
+        if (item.relatedIds !== undefined) {
+          if (!Array.isArray(item.relatedIds)) {
+            errors.push(`${location}: optional relatedIds must be an array.`);
+          } else {
+            const relatedIds = new Set();
+            item.relatedIds.forEach((relatedId) => {
+              if (typeof relatedId !== "string" || !relatedId.trim()) {
+                errors.push(
+                  `${location}: relatedIds must contain non-empty ID strings.`,
+                );
+                return;
+              }
+              if (relatedId === id) {
+                errors.push(`${location}: relatedIds cannot contain its own id.`);
+              }
+              if (relatedIds.has(relatedId)) {
+                errors.push(
+                  `${location}: relatedIds contains duplicate id "${relatedId}".`,
+                );
+              }
+              relatedIds.add(relatedId);
+              relationships.push({ id, relatedId, location });
+            });
+          }
+        }
       });
     });
+  });
+
+  relationships.forEach(({ relatedId, location }) => {
+    if (!entryIds.has(relatedId)) {
+      errors.push(
+        `${location}: related id "${relatedId}" does not match an existing entry.`,
+      );
+    }
   });
 
   return { valid: errors.length === 0, errors };
@@ -211,13 +278,18 @@ const allItems = domains.flatMap((domain) =>
 const entryByKey = new Map(
   allItems.map((entry) => [getEntryKey(entry.domain.id, entry.item), entry]),
 );
+const entryById = new Map(allItems.map((entry) => [entry.item.id, entry]));
 
 let selectedDomainId = getStoredDomain();
 let doneSet = loadProgress();
-let tooltipFrame = null;
-let pendingTooltipPosition = null;
 let tooltipInteractionMode = "keyboard";
+let tooltipWheelListenerActive = false;
 let lastProgressSerialized = JSON.stringify([...doneSet]);
+let masonryCards = [];
+let masonryResizeFrame = null;
+let masonryLastWidth = 0;
+let masonryLastColumnCount = 0;
+let masonryResizeObserver = null;
 
 function getEntryKey(domainId, item) {
   return `${domainId}:${item.id}`;
@@ -318,45 +390,43 @@ function updateStats() {
     : "0 / 0";
 }
 
-function calculateTooltipPosition(clientX, clientY) {
-  if (!elements.tooltip) return null;
+function calculateTooltipPosition(anchor) {
+  if (!elements.tooltip || !anchor) return null;
 
   const tooltipRect = elements.tooltip.getBoundingClientRect();
+  const anchorRect = anchor.getBoundingClientRect();
   const viewportPadding = 8;
-  const pointerOffset = 14;
-  let x = clientX + pointerOffset;
-  let y = clientY + pointerOffset;
-
+  const gap = 10;
+  let x = anchorRect.right + gap;
   if (x + tooltipRect.width > window.innerWidth - viewportPadding) {
-    x = clientX - tooltipRect.width - pointerOffset;
+    x = anchorRect.left - tooltipRect.width - gap;
   }
-  if (y + tooltipRect.height > window.innerHeight - viewportPadding) {
-    y = clientY - tooltipRect.height - pointerOffset;
-  }
-
+  let y = Math.max(
+    viewportPadding,
+    Math.min(
+      anchorRect.top,
+      window.innerHeight - tooltipRect.height - viewportPadding,
+    ),
+  );
   x = Math.max(
     viewportPadding,
     Math.min(x, window.innerWidth - tooltipRect.width - viewportPadding),
-  );
-  y = Math.max(
-    viewportPadding,
-    Math.min(y, window.innerHeight - tooltipRect.height - viewportPadding),
   );
 
   return { x: Math.round(x), y: Math.round(y) };
 }
 
-function applyTooltipPosition(clientX, clientY) {
+function applyTooltipPosition(anchor) {
   if (!elements.tooltip || !elements.tooltip.classList.contains("visible"))
     return;
 
-  const position = calculateTooltipPosition(clientX, clientY);
+  const position = calculateTooltipPosition(anchor);
   if (!position) return;
 
   elements.tooltip.style.transform = `translate3d(${position.x}px, ${position.y}px, 0)`;
 }
 
-function showTooltip(item, anchor, event) {
+function showTooltip(item, anchor) {
   if (!elements.tooltip) return;
 
   if (elements.tooltipTitle) elements.tooltipTitle.textContent = item.name;
@@ -375,66 +445,90 @@ function showTooltip(item, anchor, event) {
     }
   }
 
-  if (tooltipFrame !== null) {
-    window.cancelAnimationFrame(tooltipFrame);
-    tooltipFrame = null;
-  }
-  pendingTooltipPosition = null;
+  elements.tooltipRelatedList.replaceChildren();
+  const relatedEntries = resolveRelatedEntries(item, entryById);
+  elements.tooltipRelated.hidden = relatedEntries.length === 0;
+  relatedEntries.forEach((entry) => {
+    const listItem = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "tt-related-link";
+    button.dataset.entryId = getEntryKey(entry.domain.id, entry.item);
+
+    const name = document.createElement("span");
+    name.className = "tt-related-name";
+    name.textContent = entry.item.name;
+    const context = document.createElement("span");
+    context.className = "tt-related-context";
+    context.textContent = `${entry.domain.label} · ${entry.section.category}`;
+
+    button.append(name, context);
+    listItem.appendChild(button);
+    elements.tooltipRelatedList.appendChild(listItem);
+  });
 
   elements.tooltip.classList.add("visible");
   elements.tooltip.setAttribute("aria-hidden", "false");
-
-  let clientX;
-  let clientY;
-  if (event?.clientX >= 0 && event?.clientY >= 0) {
-    clientX = event.clientX;
-    clientY = event.clientY;
-  } else {
-    const rect = anchor.getBoundingClientRect();
-    clientX = rect.left + rect.width / 2;
-    clientY = rect.bottom;
-  }
-
-  applyTooltipPosition(clientX, clientY);
+  applyTooltipPosition(anchor);
+  syncTooltipWheelListener();
 }
 
-function moveTooltip(clientX, clientY) {
-  if (!elements.tooltip || !elements.tooltip.classList.contains("visible"))
+function handleTooltipWheel(event) {
+  if (
+    !elements.tooltip.classList.contains("visible") ||
+    event.deltaY === 0
+  ) {
     return;
+  }
 
-  pendingTooltipPosition = { clientX, clientY };
-  if (tooltipFrame !== null) return;
+  const maxScrollTop = elements.tooltip.scrollHeight - elements.tooltip.clientHeight;
+  if (maxScrollTop <= 0) {
+    syncTooltipWheelListener();
+    return;
+  }
 
-  tooltipFrame = window.requestAnimationFrame(() => {
-    tooltipFrame = null;
-    if (
-      !pendingTooltipPosition ||
-      !elements.tooltip ||
-      !elements.tooltip.classList.contains("visible")
-    )
-      return;
+  const deltaY =
+    event.deltaMode === WheelEvent.DOM_DELTA_LINE
+      ? event.deltaY * 16
+      : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
+        ? event.deltaY * elements.tooltip.clientHeight
+        : event.deltaY;
+  const nextScrollTop = Math.max(
+    0,
+    Math.min(maxScrollTop, elements.tooltip.scrollTop + deltaY),
+  );
 
-    const { clientX: xPointer, clientY: yPointer } = pendingTooltipPosition;
-    pendingTooltipPosition = null;
-    applyTooltipPosition(xPointer, yPointer);
-  });
+  if (nextScrollTop === elements.tooltip.scrollTop) return;
+
+  elements.tooltip.scrollTop = nextScrollTop;
+  event.preventDefault();
+}
+
+function syncTooltipWheelListener() {
+  const tooltipCanScroll =
+    elements.tooltip.classList.contains("visible") &&
+    elements.tooltip.scrollHeight > elements.tooltip.clientHeight;
+
+  if (tooltipCanScroll && !tooltipWheelListenerActive) {
+    window.addEventListener("wheel", handleTooltipWheel, { passive: false });
+    tooltipWheelListenerActive = true;
+  } else if (!tooltipCanScroll && tooltipWheelListenerActive) {
+    window.removeEventListener("wheel", handleTooltipWheel);
+    tooltipWheelListenerActive = false;
+  }
 }
 
 function hideTooltip() {
   if (!elements.tooltip) return;
 
-  if (tooltipFrame !== null) {
-    window.cancelAnimationFrame(tooltipFrame);
-    tooltipFrame = null;
-  }
-  pendingTooltipPosition = null;
   elements.tooltip.classList.remove("visible");
   elements.tooltip.setAttribute("aria-hidden", "true");
+  syncTooltipWheelListener();
 }
 
 function matchesSearch(item, query) {
   if (!query) return true;
-  return [item.name, item.desc, item.example].some(
+  return [item.name, item.desc, item.example, item.difficulty, ...(item.tags || [])].some(
     (value) => typeof value === "string" && value.toLowerCase().includes(query),
   );
 }
@@ -458,6 +552,22 @@ function createItem(domain, item) {
   label.append(checkbox, span);
   li.appendChild(label);
 
+  const documentation = DOCUMENTATION_REGISTRY[key];
+  if (documentation) {
+    const infoButton = document.createElement("button");
+    infoButton.type = "button";
+    infoButton.className = "docs-info";
+    infoButton.setAttribute("aria-label", `Otwórz dokumentację: ${item.name}`);
+    infoButton.title = "Otwórz dokumentację";
+    infoButton.textContent = "ⓘ";
+    infoButton.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      openDocumentation(documentation, infoButton);
+    });
+    li.appendChild(infoButton);
+  }
+
   checkbox.addEventListener("change", () => {
     if (checkbox.checked) {
       doneSet.add(key);
@@ -471,6 +581,73 @@ function createItem(domain, item) {
   });
 
   return li;
+}
+
+function getMasonryColumnCount() {
+  if (window.innerWidth > 1100) return 4;
+  if (window.innerWidth > 820) return 3;
+  if (window.innerWidth > 640) return 2;
+  return 1;
+}
+
+function arrangeMasonry(cards, force = false) {
+  if (!force && masonryCards === cards) return;
+
+  masonryCards = cards;
+  elements.app.replaceChildren();
+
+  if (cards.length === 0) {
+    masonryLastWidth = 0;
+    masonryLastColumnCount = 0;
+    return;
+  }
+
+  const columnCount = getMasonryColumnCount();
+  const gap = window.innerWidth <= 640 ? 10 : 14;
+  const appWidth = elements.app.clientWidth;
+  const columnWidth = Math.max(1, (appWidth - gap * (columnCount - 1)) / columnCount);
+
+  const fragment = document.createDocumentFragment();
+  const columns = [];
+
+  for (let index = 0; index < columnCount; index += 1) {
+    const column = document.createElement("div");
+    column.className = "masonry-column";
+    column.setAttribute("role", "presentation");
+    columns.push(column);
+    fragment.appendChild(column);
+  }
+
+  elements.app.appendChild(fragment);
+
+  const measurement = document.createElement("div");
+  measurement.className = "masonry-measurement";
+  measurement.style.width = `${columnWidth}px`;
+  const cardFragment = document.createDocumentFragment();
+  cards.forEach((card) => {
+    card.style.width = `${columnWidth}px`;
+    cardFragment.appendChild(card);
+  });
+  measurement.appendChild(cardFragment);
+  elements.app.appendChild(measurement);
+
+  const cardHeights = cards.map((card) => card.offsetHeight);
+  measurement.remove();
+
+  const columnHeights = columns.map(() => 0);
+  cards.forEach((card, index) => {
+    let shortestIndex = 0;
+    for (let columnIndex = 1; columnIndex < columnCount; columnIndex += 1) {
+      if (columnHeights[columnIndex] < columnHeights[shortestIndex]) {
+        shortestIndex = columnIndex;
+      }
+    }
+    columns[shortestIndex].appendChild(card);
+    columnHeights[shortestIndex] += cardHeights[index] + gap;
+  });
+
+  masonryLastWidth = Math.round(appWidth);
+  masonryLastColumnCount = columnCount;
 }
 
 function createEmptyState(query) {
@@ -495,6 +672,7 @@ function renderDomain(filter = "") {
   elements.app.replaceChildren();
   const query = filter.trim().toLowerCase();
   let resultCount = 0;
+  const cards = [];
 
   domain.sections.forEach((section) => {
     const filteredItems = section.items.filter((item) =>
@@ -513,11 +691,15 @@ function renderDomain(filter = "") {
     filteredItems.forEach((item) => list.appendChild(createItem(domain, item)));
 
     card.append(heading, list);
-    elements.app.appendChild(card);
+    cards.push(card);
   });
 
-  if (resultCount === 0)
+  if (resultCount === 0) {
+    masonryCards = [];
     elements.app.appendChild(createEmptyState(filter.trim()));
+  } else {
+    arrangeMasonry(cards, true);
+  }
 }
 
 function renderGlobalSearch(queryText) {
@@ -530,6 +712,7 @@ function renderGlobalSearch(queryText) {
   }
 
   let resultCount = 0;
+  const cards = [];
   allItems.forEach(({ domain, section, item }) => {
     if (!matchesSearch(item, query)) return;
     resultCount += 1;
@@ -578,11 +761,15 @@ function renderGlobalSearch(queryText) {
     });
 
     card.append(domainLabel, heading, category);
-    elements.app.appendChild(card);
+    cards.push(card);
   });
 
-  if (resultCount === 0)
+  if (resultCount === 0) {
+    masonryCards = [];
     elements.app.appendChild(createEmptyState(queryText.trim()));
+  } else {
+    arrangeMasonry(cards, true);
+  }
 }
 
 function renderDomainNavigation() {
@@ -643,6 +830,90 @@ function getEntryFromTarget(target) {
 window.addEventListener("scroll", hideTooltip, { passive: true });
 window.addEventListener("resize", hideTooltip);
 
+elements.domainNav.addEventListener(
+  "wheel",
+  (event) => {
+    if (
+      event.deltaY === 0 ||
+      event.deltaX !== 0 ||
+      elements.domainNav.scrollWidth <= elements.domainNav.clientWidth
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    elements.domainNav.scrollLeft += event.deltaY;
+  },
+  { passive: false },
+);
+
+elements.tooltip.addEventListener("click", (event) => {
+  if (!(event.target instanceof Element)) return;
+  const button = event.target.closest("button[data-entry-id]");
+  if (!button) return;
+
+  const entry = entryByKey.get(button.dataset.entryId);
+  if (!entry) return;
+
+  selectDomain(entry.domain.id);
+  elements.search.value = "";
+  const entryKey = getEntryKey(entry.domain.id, entry.item);
+  window.requestAnimationFrame(() => {
+    const entryElement = elements.app.querySelector(
+      `li[data-entry-id="${CSS.escape(entryKey)}"] input[type="checkbox"]`,
+    );
+    entryElement?.focus();
+  });
+});
+
+elements.tooltip.addEventListener("mouseleave", hideTooltip);
+elements.tooltip.addEventListener("focusout", (event) => {
+  if (
+    event.relatedTarget instanceof Node &&
+    elements.tooltip.contains(event.relatedTarget)
+  ) {
+    return;
+  }
+  hideTooltip();
+});
+
+function scheduleMasonryResize() {
+  if (masonryResizeFrame !== null) {
+    window.cancelAnimationFrame(masonryResizeFrame);
+  }
+  masonryResizeFrame = window.requestAnimationFrame(() => {
+    masonryResizeFrame = null;
+    if (masonryCards.length === 0) return;
+
+    const nextWidth = Math.round(elements.app.clientWidth);
+    const nextColumnCount = getMasonryColumnCount();
+    if (
+      nextWidth === masonryLastWidth &&
+      nextColumnCount === masonryLastColumnCount
+    ) {
+      return;
+    }
+
+    arrangeMasonry(masonryCards, true);
+  });
+}
+
+window.addEventListener("resize", scheduleMasonryResize);
+
+if (typeof ResizeObserver === "function") {
+  masonryResizeObserver = new ResizeObserver((entries) => {
+    if (
+      entries.some(
+        (entry) =>
+          Math.round(entry.contentRect.width) !== masonryLastWidth,
+      )
+    ) {
+      scheduleMasonryResize();
+    }
+  });
+  masonryResizeObserver.observe(elements.app);
+}
+
 selectDomain(selectedDomainId);
 
 elements.app.addEventListener("pointerdown", (event) => {
@@ -652,17 +923,7 @@ elements.app.addEventListener("pointerdown", (event) => {
 elements.app.addEventListener("mouseover", (event) => {
   tooltipInteractionMode = "mouse";
   const entry = getEntryFromTarget(event.target);
-  if (entry) showTooltip(entry.item, entry.entryElement, event);
-});
-
-elements.app.addEventListener("mousemove", (event) => {
-  tooltipInteractionMode = "mouse";
-  if (
-    !elements.tooltip?.classList.contains("visible") ||
-    !getEntryFromTarget(event.target)
-  )
-    return;
-  moveTooltip(event.clientX, event.clientY);
+  if (entry) showTooltip(entry.item, entry.entryElement);
 });
 
 elements.app.addEventListener("mouseout", (event) => {
@@ -679,6 +940,7 @@ elements.app.addEventListener("mouseout", (event) => {
     event.relatedTarget instanceof Element
       ? event.relatedTarget.closest(ENTRY_SELECTOR)
       : null;
+  if (elements.tooltip.contains(event.relatedTarget)) return;
   if (fromElement !== toElement) hideTooltip();
 });
 
@@ -697,6 +959,8 @@ elements.app.addEventListener("focusout", (event) => {
     return;
   }
 
+  if (elements.tooltip.contains(event.relatedTarget)) return;
+
   const fromElement = event.target.closest(ENTRY_SELECTOR);
   const toElement = event.relatedTarget.closest(ENTRY_SELECTOR);
   if (fromElement !== toElement) hideTooltip();
@@ -713,11 +977,7 @@ elements.app.addEventListener("click", (event) => {
     entry.entryElement.matches("li[data-entry-id]") &&
     event.target !== entry.entryElement.querySelector("input[type='checkbox']")
   ) {
-    showTooltip(
-      entry.item,
-      entry.entryElement,
-      event.pointerType ? event : undefined,
-    );
+    showTooltip(entry.item, entry.entryElement);
   }
 });
 
